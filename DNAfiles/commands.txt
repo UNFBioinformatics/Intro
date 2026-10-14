@@ -1,18 +1,68 @@
-    1  pwd
-    2  ls
-    3  cd DNAfiles
-    4  ls
-    5  echo "Alexandra Ramirez" > README
-    6  echo "Dataset: a" >> README 
+    1  ./samples/CootieCatcher.sh
+    2  chmod +x samples/CootieCatcher.sh
+    3  ./samples/CootieCatcher.sh
+    4  cd path/to/your/repository/DNAfiles
+    5  cd DNAfiles
+    6  ls
     7  cat README
-    8  grep "^#CHROM" header.vcf > VariantsHeader_Filea.vcf
-    9  grep -v "^#" DNApractice-Lab2a.vcf >> VariantsHeader_Filea.vcf 
-   10  head -3 VariantsHeader_Filea.vcf
-   11  wc -l DNApractice-Lab2a.vcf > allVara.txt
-   12  cat allVara.txt
-   13  awk '$3=="." && $8 ~ /(^|;)AC=2(;|$)/' DNApractice-Lab2a.vcf > BestVariants_Groupa.vcf
-   14  wc -l BestVariants_Groupa.vcf
-   15  head BestVariants_Groupa.vcf 
-   16  echo "Variants with no ID and AC=2: 12" >> README 
-   17  cat README
-   18  history > commands.txt
+    8  cat allVar.txt
+    9  cat allVara.txt
+   10  grep -v "^#" DNApractice-Lab2a.vcf | wc -l > allVara.txt
+   11  cat allVara.txt
+   12  wc -l BestVariants_Groupa.vcf
+   13  grep "AC=2" DNApractice-Lab2a.vcf | head
+   14  awk '!/^#/ && $3 == "." && $8 ~ /AC=2/' DNApractice-Lab2a.vcf | head
+   15  awk '!/^#/ && $3 == "." && $8 ~ /AC=2/' DNApractice-Lab2a.vcf | wc -l
+   16  find .. -name "While.txt"
+   17  ./WhileInterrupted.sh 5 < ../Inputfiles/While.txt
+   18  ./samples/WhileInterrupted.sh 5 < Inputfiles/While.txt
+   19  git checkout main -- Inputfiles/While.txt
+   20  git pull origin alexandra
+   21  git show origin/alexandra:Inputfiles/While.txt > Inputfiles/While.txt
+   22  mkdir -p Inputfiles
+   23  git show origin/alexandra:Inputfiles/While.txt > Inputfiles/While.txt
+   24  ls Inputfiles
+   25  ./samples/WhileInterrupted.sh 5 < Inputfiles/While.txt
+   26  ./samples/WhileInterrupted.sh 10 < Inputfiles/While.txt
+   27  ./samples/WhileInterrupted.sh 6 < Inputfiles/While.txt
+   28  ./samples/WhileInterrupted.sh 5 < Inputfiles/While.txt
+   29  cp While.ish WhileInterrupted.sh
+   30  cp While.ish WhileInterrupted.ish
+   31  cp While.sh WhileInterrupted.sh
+   32  cd samples
+   33  ls
+   34  chmod +x WhileInterrupted.sh
+   35  ./WhileInterrupted.sh 5 < While.txt
+   36  ls DNAfiles
+   37  find . -name "header.vcf"
+   38  grep '^#CHROM' Inputsfiles/header.vcf > DNAfiles/VariantsHeader_Filea.vcf
+   39  grep -v '^#' DNAfiles/DNAPractice-Lab2a.vcf >> DNAfiles/VariantsHeader_Filea.vcf
+   40  find . -iname "*header*.vcf"
+   41  head -3 DNAfiles/VariantsHeader_Filea.vcf
+   42  head -5 DNAfiles/DNAPractice-Lab2a.vcf
+   43  ls -lb DNAfiles
+   44  grep '^#CHROM' DNAfiles/header.vcf > DNAfiles/VariantsHeader_Filea.vcf
+   45  grep -v '^#' DNAfiles/DNApractice-Lab2a.vcf >> DNAfiles/VariantsHeader_Filea.vcf
+   46  head -3 DNAfiles/VariantsHeader_Filea.vcf
+   47  grep -vc '^#' DNAfiles/DNApractice-Lab2a.vcf > DNAfiles/allVara.txt
+   48  cat DNAfiles/allVara.txt
+   49  awk -F '\t' '$3=="." && $8 ~ /(^|;)AC=2(;|$)/' DNAfiles/DNApractice-Lab2a.vcf > DNAfiles/BestVariants_Groupa.vcf
+   50  wc -l DNAfiles/BestVariants_Groupa.vcf
+   51  awk '$3=="." && $8 ~ /(^|;)AC=2(;|$)/' DNAfiles/DNApractice-Lab2a.vcf > DNAfiles/BestVariants_Groupa.vcf
+   52  wc -l < DNAfiles/BestVariants_Groupa.vcf
+   53  grep -o 'AC=[^;]*' DNAfiles/DNApractice-Lab2a.vcf | sort | uniq -c
+   54  grep -v '^#' DNAfiles/DNApractice-Lab2a.vcf | awk '$3=="." {print $1, $2, $3, $8}' | head -10
+   55  grep -v '^#' DNAfiles/DNApractice-Lab2a.vcf | head -2 | cut -f1-8
+   56  grep -v '^#' DNAfiles/DNApractice-Lab2a.vcf | awk '$3=="." {print $1, $2, $3, $8}' | head -10
+   57  grep -v '^#' DNAfiles/DNApractice-Lab2a.vcf | grep -E '(^|;)AC=2(;|$)' | head -5
+   58  awk -F '\t' '$3=="." && $8 ~ /AC=2/' DNAfiles/DNApractice-Lab2a.vcf | head -5
+   59  awk -F '\t' '!/^#/ {print "ID=[" $3 "] INFO=[" $8 "]"; if (++n==5) exit}' DNAfiles/DNApractice-Lab2a.vcf
+   60  awk -F '\t' '!/^#/ && $8 ~ /AC=2/ {print "ID=[" $3 "] INFO=[" $8 "]"; if (++n==5) exit}' DNAfiles/DNApractice-Lab2a.vcf
+   61  awk -F '\t' '!/^#/ && $3=="." && $8 ~ /(^|;)AC=2(;|$)/' DNAfiles/DNApractice-Lab2a.vcf > DNAfiles/BestVariants_Groupa.vcf
+   62  wc -l DNAfiles/BestVariants_Groupa.vcf
+   63  head DNAfiles/BestVariants_Groupa.vcf
+   64  awk -F '\t' '!/^#/ && $3=="." {n++} END {print "Variants with missing IDs:", n+0}' DNAfiles/DNApractice-Lab2a.vcf
+   65  awk -F '\t' '!/^#/ && $3=="." {print $3, $8}' DNAfiles/DNApractice-Lab2a.vcf | head
+   66  awk -F '\t' '!/^#/ && $3=="." && $8 ~ /(^|;)AC=2(;|$)/' DNAfiles/DNApractice-Lab2a.vcf | wc -l
+   67  awk -F '\t' '!/^#/ && $3=="." && $8 ~ /(^|;)AC=2(;|$)/' DNAfiles/DNApractice-Lab2a.vcf > DNAfiles/BestVariants_Groupa.vcf
+   68  history > DNAfiles/commands.txt
