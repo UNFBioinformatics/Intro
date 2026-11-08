@@ -152,13 +152,20 @@ head(x)
 
 1. Run the appropriate command to show the first 10 rows of the second file in the files list. 
 
+```{r task1}
+head(read.delim(files[2]), nrow=10)
+```
+
 
 2. Take a look at the output from the following piece of code. Compare the output to the sample names in 'x'.  
 
 <ol type="a">
-  <li>What do you think the function colnames() does?   
+  <li>What do you think the function colnames() does?
+  #The function colnames() returns the column names of x.
   <li>What do you think the function substring() does? 
-  <li>Why do we give the substring function the number 12? 
+  #The function substring() returns the characters from the 12th position to the end of each column name.
+    <li>Why do we give the substring function the number 12? 
+    #We give the substring function the number 12 to start at the 12th character and skip GEO prefix.
 </ol>
 
 ```{r whatsinaname}
@@ -176,19 +183,24 @@ colnames(x) <- samplenames
 ```
 
 How do we check 'x' to make sure our new names stuck?  
+#We can print the column names of x using colnames(x). That shows the sample names stored in x.
 
 4. Speaking of names, those Entrez geneID's were not very nice, and it would be so great if we had gene names we might recognize. 
 
 Where might a bioinformatician go to get a map between a GeneID and a gene name? 
+#A bioinformatician might go to an annotation database, such as the Mus.musculus annotation package from Bioconductor, to map gene IDs to gene names.
 
 5. It turns out that this RNAseq123 package includes a Bioc package with a mapping tool particularly useful for this organism (it's a mouse; the package is called mus.musculus). 
 
 Look at the output after running the following code chunk.  
 
 <ol type="a">
-  <li>What information appears in our 'x' data now?    
+  <li>What information appears in our 'x' data now?
+  #The x data now includes a genes data frame with the ENTREZID, SYMBOL, and TXCHROM columns.
   <li>What line of code would you use to display just the new information?
+  #You can use the code head(x$genes) to display the new information.
   <li>What do you notice about how many 'keys' there are in x and how many entries there are in the new data? Does it make sense? 
+  #The number of rows in x$genes should match the number of rows in x.
 </ol>
 
 ```{r adding2mammary}

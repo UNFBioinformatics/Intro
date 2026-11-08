@@ -239,13 +239,21 @@ head(cam.BasalvsLP,5)
 1. Take a closer look at the unsupervised clustering plot.
 <ol type="a">
   <li>   How much variability in the dataset is represented by dimension 1? 
-  <li> How much variability in the dataset is represented by dimension 2?   <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
+  #The majority of the variability in the dataset is represented by dimension 1.
+  <li> How much variability in the dataset is represented by dimension 2?
+  #Dimension 2 represents less variability than dimension 1.
+     <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
+  #Dimension 3 represents less variability than dimension 2.
   <li> If you repeated this experiment with old female mice vs. young female mice, and with pregnant vs virgin mice, what other factors might you want to investigate on the MDS plot (give the factors an appropriate name that you could use as a variable in your code)? 
+  #Factors such as age and pregnancy status.
   <li> If old mouse samples appeared on the MDS plot at (0,-2) and young mouse samples appear at (0, 2), would you account for this experimental factor in your analysis? 
+  #Yes, age should be accounted for in the analysis. 
 </ol>  
 
 
 2. What are the top 10 DE genes between luminal progenitors (LP) and mature luminal (ML) cells, organized by largest fold change? What proportion are upregulated vs downregulated? 
+
+#The top 10 differentially expressed genes ranked by log-fold-change are: Lao (5.095), Dppa1 (4.993), Cyp4x1 (4.781), Slitrk4(4.714), Spp1 (4.650), 2310057J18Rik (4.444), Fxyd2 (-4.348), Disp2 (-4.269), Erc2 (-4.139), and Sprr2f (-4.073). Positive log-fold-changes indicate higher expression in LP cells and negative values indicate higher expression in ML cells. Of the 10 genes, 6 (60%) are upregulated in LP and 4 (40%) are higher in ML. 
 
 3. What are the top 5 DE pathways between luminal progenitors (LP) and mature luminal (ML) cells?  Explore these pathways (on the internet), and write a short analysis of whether these make sense, comparing and contrasting to the outcomes we saw in lecture for DE pathways between basal and LP cells 
 
