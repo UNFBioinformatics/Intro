@@ -1,12 +1,27 @@
 ---
-title: Startup in R with Project Quarto! 
+title: My First R Notebook
 format: html
 ---
-## Title 
+## Introduction to R
+
+This notebook contains Markdown sections and R code chunks. The Markdown sections are used to write headings, explanations, and descriptions of the project. The R code chunks allow us to execute commands, perform calculations, and display results directly in the document. The editor is where the document is written and modified, while the terminal allows us to interact with the R environment.
 
 The purpose of a Markdown file is to keep explanations for computational problems and the code we use to solve them next to each other in the same document. This is where you can write description about your project and the data you are working with. 
 
-How many frames do you see in this space and what you they do? 
+
+#What kind of R project is associated with .qmd? 
+
+It is a Quarto document. Quarto is a publishing system that lets you combine regular text, explanations, R code, and the results of that code in one document.
+
+#What is its advantage?
+
+The main advantage is that you can combine written explanations, code, and data analysis in one place. You can run the code and generate a formatted HTML document with the results included, making your work easier to understand, reproduce, and share
+
+
+#How many frames do you see in this space and what you they do? 
+
+There are two main working areas: the editor and the terminal. The editor is where we write Markdown explanations and R code, while the terminal allows us to enter commands and interact with R.
+
 
 Next up: Let's make a space for writing code that R can understand: 
 
@@ -30,3 +45,39 @@ NOTE: The grave accent is the key at the top left of the keyboard, NOT an apostr
 #We started another piece of code! Look how we can go back and forth between writing explainations and writing code! 
 summary(rnorm(100)) 
 ```
+
+## Preview results 
+
+The Preview button generated an HTML file (startup.html) that displays the written explanations, R code, and the results of the code. It executes the R code chunks and combines them with the Markdown text into a formatted document.
+The summary statistics from my first preview were:
+
+Minimum: -2.51308
+
+1st Quartile: -0.68831
+
+Median: 0.07539
+
+Mean: -0.02952
+
+3rd Quartile: 0.61271
+
+Maximum: 2.84016
+
+
+## Second Preview Results
+
+The summary statistics from my second preview were:
+
+Minimum: -2.49234
+
+1st Quartile: -0.59743
+
+Median: -0.03732
+
+Mean: -0.02613
+
+3rd Quartile: 0.60075
+
+Maximum: 2.11096
+
+The summary statistics changed because the rnorm(100) function generates a new set of 100 random numbers every time the code is executed. Since the numbers are randomly generated, the minimum, maximum, mean, median, and quartiles can be different each time I click Preview.
