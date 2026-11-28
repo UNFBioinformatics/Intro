@@ -1,0 +1,227 @@
+
+---
+title: "Exploring the Palmer Penguins Dataset"
+author: "Jess Galub"
+format: html
+---
+
+## INTRODUCTION
+
+The information from this section was found here: [Palmer Penguins Dataset](https://allisonhorst.github.io/palmerpenguins/articles/intro.html).
+
+This data in the Palmer Penguins dataset came from the data collected by Dr. Kristen Gorman from 2007 to 2009. The dataset contains data from 344 penguins. There are different species, Adelie, Chinstrap, and Gentoo, that were collected from various islands, for example, Biscoe, Dream, and Torgersen.
+
+Some examples of types of questions that can be answered from this dataset include:
+
+1. Organizing the data by sex, species, island the data was collected from, etc.
+2. Bill length compared to bill depth of the penguins and if there is a correlation of this data between species, island, sex, etc.
+3. Flipper length compared to body mass of the penguins and if there is a correlation of this data between species, island, sex, etc.
+
+## EXPLORATORY ANALYSIS
+
+```{r setup}
+# Loading the palmer penguins package with the library function
+library(palmerpenguins)
+
+# Loading the dataset named penguins
+data("penguins")
+
+# Checking the first few lines of the penguins dataset
+head(penguins)
+```
+
+### Question 1: How many columns are in the dataset?
+
+```{r}
+# Count the number of columns in the dataset
+ncol(penguins)
+```
+
+The dataset contains 8 columns.
+
+### Question 2: Provide the name of a column for each data type in the dataset.
+
+```{r}
+# Provide the name of a column for each data type
+sapply(penguins, class)
+```
+
+Data types:
+
+- Factor - example: species
+- Numeric - example: bill length
+- Integer - example: year
+
+### Question 3: How many penguins are in the dataset?
+
+```{r}
+# How many penguins are in the dataset?
+nrow(penguins)
+```
+
+There are 344 penguins in the dataset.
+
+### Question 4: Are there the same number of male and female penguins?
+
+```{r}
+# Are there the same number of male and female penguins?
+table(penguins$sex)
+```
+
+No, we have 165 female and 168 male penguins.
+
+```{r}
+# Separate dataframes
+pmale <- penguins[penguins$sex == "male", ]
+pfemale <- penguins[penguins$sex == "female", ]
+```
+
+### Question 5: Do we have equal representation for each species?
+
+```{r}
+# Count the number of penguins in each species
+table(penguins$species)
+```
+
+No, we have 152 Adelie, 68 Chinstrap, and 124 Gentoo.
+
+```{r}
+# Separate dataframes
+pAdel <- penguins[penguins$species == "Adelie", ]
+pChin <- penguins[penguins$species == "Chinstrap", ]
+pGen <- penguins[penguins$species == "Gentoo", ]
+```
+
+### Question 6: Do we have equal representation for each island?
+
+```{r}
+# Count the number of penguins on each island
+table(penguins$island)
+```
+
+No, we have 168 Biscoe, 124 Dream, and 52 Torgersen.
+
+```{r}
+# Separate dataframes
+iBis <- penguins[penguins$island == "Biscoe", ]
+iDream <- penguins[penguins$island == "Dream", ]
+iTorg <- penguins[penguins$island == "Torgersen", ]
+```
+
+## DATA VISUALIZATION
+
+```{r}
+# Make sure that you have all the packages to make the plots
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+```
+
+### FINALsex: Body Mass by Penguin Sex
+
+```{r FINALsex}
+# Prepare the data
+# This makes sure that it is only using values in the dataset
+# that have a sex listed for the penguins
+sex_data <- subset(
+  penguins,
+  !is.na(sex) & !is.na(body_mass_g)
+)
+
+# Run the t-test
+sex_test <- t.test(body_mass_g ~ sex, data = sex_data)
+print(sex_test)
+
+# Get the p-value
+sex_p <- sex_test$p.value
+
+# Create the plot
+ggplot(sex_data, aes(x = sex, y = body_mass_g, fill = sex)) +
+  geom_boxplot() +
+  annotate(
+    "text",
+    x = 1.5,
+    y = max(sex_data$body_mass_g) + 150,
+    label = paste("t-test p-value =", signif(sex_p, 3))
+  ) +
+  labs(
+    title = "Body Mass by Penguin Sex",
+    x = "Sex",
+    y = "Body Mass (g)",
+    fill = "Sex"
+  ) +
+  theme_minimal()
+```
+
+### FINALspecies: Bill Length by Penguin Species
+
+```{r FINALspecies}
+# Prepare the data
+# This makes sure that it is only using values in the dataset
+# that have a species listed for the penguins
+species_data <- subset(
+  penguins,
+  !is.na(species) & !is.na(bill_length_mm)
+)
+
+# Run ANOVA to compare bill length across species
+species_test <- aov(bill_length_mm ~ species, data = species_data)
+summary(species_test)
+
+# Get the p-value
+species_p <- summary(species_test)[[1]][["Pr(>F)"]][1]
+
+# Plot bill length by species
+ggplot(species_data, aes(x = species, y = bill_length_mm, fill = species)) +
+  geom_boxplot() +
+  annotate(
+    "text",
+    x = 2,
+    y = max(species_data$bill_length_mm) + 2,
+    label = paste("ANOVA p-value =", signif(species_p, 3))
+  ) +
+  labs(
+    title = "Bill Length by Penguin Species",
+    x = "Species",
+    y = "Bill Length (mm)",
+    fill = "Species"
+  ) +
+  theme_minimal()
+```
+
+### FINALisland: Penguin Species by Island
+
+```{r FINALisland}
+# Prepare the data and make sure that it is only using values
+# in the dataset that have an island listed for the penguins
+ggplot(
+  subset(penguins, !is.na(island) & !is.na(species)),
+  aes(x = island, fill = species)
+) +
+  geom_bar() +
+  labs(
+    title = "Penguin Species by Island",
+    x = "Island",
+    y = "Number of Penguins",
+    fill = "Species"
+  ) +
+  theme_minimal()
+```
+
+## CONCLUSIONS
+
+### What measured values in the dataset most clearly distinguish male and female penguins?
+
+Body mass most clearly distinguishes male and female penguins.
+
+### What measured values in the dataset most clearly distinguish each of the species of penguins?
+
+Bill depth distinguishes Adelie and Chinstrap from Gentoo and bill length distinguishes Adelie from Chinstrap and Gentoo.
+
+### Which penguin species inhabit each of the Antarctic island sites?
+
+Biscoe is inhabited by Adelie and Gentoo, Dream is inhabited by Adelie and Chinstrap, and Torgersen is only inhabited by Adelie.
+
+### Statistical Conclusion
+
+For the body mass plot, the p-value is less than 0.05, which means there is a statistically significant difference between males and females for body mass.
