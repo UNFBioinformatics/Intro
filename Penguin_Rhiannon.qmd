@@ -24,7 +24,7 @@ library(sf)
 
 ## Introduction 
 
-This analysis aims to explore the Palmer Penguins dataset, which contains data on three species of penguins: Adelie, Chinstrap, and Gentoo. These species were observed on three islands in the Palmer Archipelago: Biscoe, Dream, and Torgersen. This data was collected between 2007 and 2009 by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program. The dataset includes various measurements such as bill length, bill depth, flipper length, and body mass, along with information about the penguins' sex and island of origin. We aim to analyze the dataset to understand the distribution of penguin species across different islands, compare measurements between male and female penguins, and identify any significant differences in measurements among the three species.
+This analysis aims to explore the Palmer Penguins dataset, which contains data on three species of penguins: Adelie, Chinstrap, and Gentoo. These species were observed on three islands in the Palmer Archipelago: Biscoe, Dream, and Torgersen. This data was collected between 2007 and 2009 by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program. The dataset includes various measurements such as bill length, bill depth, flipper length, and body mass, along with information about the penguins' sex and island of origin. We aim to analyze the dataset to understand the distribution of penguin species across different islands, compare measurements between male and female penguins, and identify any significant differences in measurements among the three species.  
 
 ```{r}
 #Count the number of columns in the dataset
