@@ -3,16 +3,20 @@ title: Penguins Analysis
 output: html_document
 author: Rhiannon
 ---
+
+```{r}
 install.packages("palmerpenguins")
 install.packages("ggplot2")
 install.packages("tidyr")
 install.packages("ggpubr")
-
+install.packages("dplyr")
+```
 ```{r}
 library(palmerpenguins)
 library(ggplot2)
 library(tidyr)
 library(ggpubr)
+library(dplyr)
 ```
 
 ##Introduction 
