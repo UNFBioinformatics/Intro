@@ -144,7 +144,10 @@ For the following tasks, put your answers in the code chunk below each question.
 
 head(diatask)
 
+#The key variables in diatask are cut and price. Cut represents the quality of the diamond's cut and price represents the price of the diamond in US dollars.
+
 ```
+
 
 2. Use a combination of nrow() and head() to display ALL of the rows of the diatask dataframe.  
 
@@ -174,24 +177,29 @@ B. Now write your code to display the dataframe with the correct records.
 C. Below your code, write a comment to tell me if you got the same number of records (rows) that you expected from part A.  
 
 ```{r question4}
-# Display all rows to check the cut types
-head(diatask, n = nrow(diatask)) 
-sum(grepl("Premium", diatask$cut)) +
-sum(grepl("Ideal")
+# A. Count the expected number of Premium and Ideal diamonds.
+sum(diatask$cut == "Premium") + sum(diatask$cut == "Ideal")
 
-#Select premium and ideal diamonds
+# B. Select all Premium diamonds.
 premium <- diatask[grep("Premium", diatask$cut), ]
+
+# Select all Ideal diamonds.
 ideal <- diatask[grep("Ideal", diatask$cut), ]
 
-#Combine both groups into a new dataset 
+# Combine both groups into a new dataframe.
 sparkles <- rbind(premium, ideal)
 
-#Display sparkles 
-sparkles
+# Display the new dataframe.
+print(sparkles)
 
+# Count the total number of rows.
 nrow(sparkles)
 
+# C. Compare the actual number of rows with the expected number.
+# The number of rows should match the combined number of Premium and Ideal diamonds.
+
 ```
+
 
 5. Use ggplot to display the information from the diatask dataframe.
 
@@ -233,9 +241,9 @@ diasize
 HINT: Copy and paste the code, and then just change the piece you need to update! 
 
 ```{r question8}
-#Create a plot for carat against price 
-ggplot(data = diasize, aes(x = carat, y = price, color = cut) +
-geom_point(alpha = 0.8, size = 4)
+# Create a scatter plot comparing carat and price.
+ggplot(data = diasize, aes(x = carat, y = price, color = cut)) +
+  geom_point(alpha = 0.8, size = 4)
 
 ```
 
@@ -243,9 +251,11 @@ geom_point(alpha = 0.8, size = 4)
 
 ```{r question9}
 
-#The plots use a subset of the datasets for diamonds so there may not represent all diamonds. 
-#The plot show patterns but do not prove that variables causes changes in another. 
-#The data and statistical analysis are needed. 
+# The plots use only a small subset of the diamonds dataset,
+# so they may not represent the entire population of diamonds.
+# A larger and more representative sample is needed to identify
+# reliable relationships between cut, carat, and price.
+# Other variables, such as color and clarity, can also influence price.library(ggplot2)
 
 ```
 
@@ -256,18 +266,22 @@ Write a response in the comments: what did you do to construct the dataset and w
 HINT: Copy and paste the code, and then just change the piece you need to update! 
 
 ```{r question10}
+# Use the entire diamonds dataset to get a larger and more representative sample.
+diasize <- diamonds[, c(1, 2, 7)]
 
-#Create a larger dataset to compare carat and price 
-diasize <- diamonds[1:1000, c(1, 2, 7)]
-
-#Plot carat against price 
+# Plot carat against price.
 ggplot(data = diasize, aes(x = carat, y = price)) +
-geom_point(alpha = 0.5, size = 2) +
-theme_classic()
+  geom_point(alpha = 0.5, size = 2) +
+  theme_classic()
 
-#I selected 1000 rows instead of only 21 rows to see a clearer relationship between carat and price. I expected larger diamonds to generally cost more, and the plot shows a positive relationship. However, other factors like cut, color, and clarity and this can affect diamond prices.
+# I used all the observations in the diamonds dataset instead of only 21 or 1000 rows.
+# I expected larger diamonds to generally cost more.
+# The plot shows a positive relationship between carat and price.
+#I was not surprised by this relationship, but I noticed that diamonds with similar carat weights can have very different prices.
+# Other factors, such as cut, color, and clarity, can also affect diamond prices.
 
 ```
+
 
 
 ## Notes on grep attempts: 

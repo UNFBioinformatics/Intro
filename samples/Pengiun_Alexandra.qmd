@@ -112,7 +112,7 @@ sex_test <- t.test(body_mass_g ~ sex, data=penguins)
 ggplot2::ggplot(penguins, aes( x=sex, y=body_mass_g, fill=sex)) + geom_boxplot(na.rm = TRUE) + labs(title = 'Body Mass by Penguin Sex', subtitle = paste("Welch t-test p-value:", format.pval(sex_test$p.value, digits = 3)), x = "Sex", y = "Body mass (g)", fill="Sex") + theme_minimal() + theme(plot.title = element_text(face = "bold", size= 14), legend.position = "none")
 ```
 
-I used a Welch two-sample t-test to compare the body mass of male and female penguins. The p-value helps determine whether the difference between their average body masses is statistically significant. If the p-value is less than 0.05, it suggests that male and female penguins have significantly different average body masses. The boxplot also helps visualize the differences in body mass between the two groups.
+#I used a Welch two-sample t-test to compare the body mass of male and female penguins. The p-value helps determine whether the difference between their average body masses is statistically significant. If the p-value is less than 0.05, it suggests that male and female penguins have significantly different average body masses. The boxplot also helps visualize the differences in body mass between the two groups.
 
 ## 2
 
@@ -126,11 +126,12 @@ species_p <- summary(species_test) [[1]][["Pr(>F)"]][1]
 ggplot2::ggplot(penguins, aes( x=species, y=flipper_length_mm, fill=species)) + geom_boxplot(na.rm = TRUE) + labs(title = 'Flipper length by Penguin Species', subtitle = paste("One-way ANOVA p-value:", format.pval(species_p, digits = 3)), x = "Species", y = "Flipper length (mm)", fill="species") + theme_minimal() + theme(plot.title = element_text(face = "bold", size=14), legend.position = "none")
 ```
 
-I used a one-way ANOVA to compare the average flipper lengths of Adelie, Chinstrap, and Gentoo penguins. The p-value helps determine whether there is a significant difference in flipper length among the three species. If the p-value is less than 0.05, it means that at least one species has a different average flipper length. The boxplot helps show how flipper length varies between the species, although the ANOVA does not tell us exactly which species are different from each other.
+#I used a one-way ANOVA to compare the average flipper lengths of Adelie, Chinstrap, and Gentoo penguins. The p-value helps determine whether there is a significant difference in flipper length among the three species. If the p-value is less than 0.05, it means that at least one species has a different average flipper length. The boxplot helps show how flipper length varies between the species, although the ANOVA does not tell us exactly which species are different from each other.
 
 ## 3. Penguin species on each island
 
 ```{r FINALisland}
 # FINALisland: Show the number of each species on each island
 ggplot2::ggplot(penguins, aes( x=island, fill=species)) + geom_bar() + labs(title = 'Penguin species accross Antartic Islands', x = "island", y = "Number of penguins", fill="Species") + theme_minimal() + theme(plot.title = element_text(face = "bold", size=14), axis.text.x = element_text(angle = 0, hjust=0.5))
+
 ```
