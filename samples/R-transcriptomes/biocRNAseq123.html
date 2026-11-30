@@ -11,7 +11,7 @@
 
 <meta name="author" content="Dr. Mooney" />
 
-<meta name="date" content="2026-11-06" />
+<meta name="date" content="2026-11-30" />
 
 <title>Introduction to RNAseq123</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">Introduction to RNAseq123</h1>
 <h4 class="author">Dr. Mooney</h4>
-<h4 class="date">2026-11-06</h4>
+<h4 class="date">2026-11-30</h4>
 
 </div>
 
@@ -369,23 +369,8 @@ if (!require(&quot;BiocManager&quot;, quietly = TRUE))
 
 #The transcriptomic package that we want to look at is also already installed locally in CoCal
 
-BiocManager::install(&quot;RNAseq123&quot;)</code></pre>
-<pre><code>## &#39;getOption(&quot;repos&quot;)&#39; replaces Bioconductor standard repositories, see
-## &#39;help(&quot;repositories&quot;, package = &quot;BiocManager&quot;)&#39; for details.
-## Replacement repositories:
-##     CRAN: https://p3m.dev/cran/__linux__/resolute/latest</code></pre>
-<pre><code>## Bioconductor version 3.23 (BiocManager 1.30.27), R 4.6.2 (2026-10-29)</code></pre>
-<pre><code>## Warning: package(s) not installed when version(s) same as or greater than current; use
-##   `force = TRUE` to re-install: &#39;RNAseq123&#39;</code></pre>
-<pre><code>## Old packages: &#39;mgcv&#39;, &#39;nlme&#39;</code></pre>
-<pre class="r"><code>BiocManager::install(&quot;Mus.musculus&quot;, ask=FALSE, update=FALSE)</code></pre>
-<pre><code>## &#39;getOption(&quot;repos&quot;)&#39; replaces Bioconductor standard repositories, see
-## &#39;help(&quot;repositories&quot;, package = &quot;BiocManager&quot;)&#39; for details.
-## Replacement repositories:
-##     CRAN: https://p3m.dev/cran/__linux__/resolute/latest
-## Bioconductor version 3.23 (BiocManager 1.30.27), R 4.6.2 (2026-10-29)</code></pre>
-<pre><code>## Warning: package(s) not installed when version(s) same as or greater than current; use
-##   `force = TRUE` to re-install: &#39;Mus.musculus&#39;</code></pre>
+BiocManager::install(&quot;RNAseq123&quot;)
+BiocManager::install(&quot;Mus.musculus&quot;, ask=FALSE, update=FALSE)</code></pre>
 </div>
 <div id="the-rnaseq123-vignette" class="section level2">
 <h2>The RNAseq123 Vignette</h2>
@@ -401,59 +386,9 @@ libraries to use them.</p>
 <pre class="r"><code>library(limma)
 #library(Glimma)
 library(edgeR)
-library(Mus.musculus)</code></pre>
-<pre><code>## Loading required package: AnnotationDbi</code></pre>
-<pre><code>## Loading required package: stats4</code></pre>
-<pre><code>## Loading required package: BiocGenerics</code></pre>
-<pre><code>## Loading required package: generics</code></pre>
-<pre><code>## 
-## Attaching package: &#39;generics&#39;</code></pre>
-<pre><code>## The following objects are masked from &#39;package:base&#39;:
-## 
-##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
-##     setequal, union</code></pre>
-<pre><code>## 
-## Attaching package: &#39;BiocGenerics&#39;</code></pre>
-<pre><code>## The following object is masked from &#39;package:limma&#39;:
-## 
-##     plotMA</code></pre>
-<pre><code>## The following objects are masked from &#39;package:stats&#39;:
-## 
-##     IQR, mad, sd, var, xtabs</code></pre>
-<pre><code>## The following objects are masked from &#39;package:base&#39;:
-## 
-##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
-##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
-##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
-##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
-##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
-##     unsplit, which.max, which.min</code></pre>
-<pre><code>## Loading required package: Biobase</code></pre>
-<pre><code>## Welcome to Bioconductor
-## 
-##     Vignettes contain introductory material; view with
-##     &#39;browseVignettes()&#39;. To cite Bioconductor, see
-##     &#39;citation(&quot;Biobase&quot;)&#39;, and for packages &#39;citation(&quot;pkgname&quot;)&#39;.</code></pre>
-<pre><code>## Loading required package: IRanges</code></pre>
-<pre><code>## Loading required package: S4Vectors</code></pre>
-<pre><code>## 
-## Attaching package: &#39;S4Vectors&#39;</code></pre>
-<pre><code>## The following object is masked from &#39;package:utils&#39;:
-## 
-##     findMatches</code></pre>
-<pre><code>## The following objects are masked from &#39;package:base&#39;:
-## 
-##     expand.grid, I, unname</code></pre>
-<pre><code>## Loading required package: OrganismDbi</code></pre>
-<pre><code>## Loading required package: Seqinfo</code></pre>
-<pre><code>## Loading required package: GenomicFeatures</code></pre>
-<pre><code>## Loading required package: GenomicRanges</code></pre>
-<pre><code>## Loading required package: GO.db</code></pre>
-<pre><code>## </code></pre>
-<pre><code>## Loading required package: org.Mm.eg.db</code></pre>
-<pre><code>## </code></pre>
-<pre><code>## Loading required package: TxDb.Mmusculus.UCSC.mm10.knownGene</code></pre>
-<pre class="r"><code>#Loading the libraries might force other library dependencies to be loaded (just like for the install)</code></pre>
+library(Mus.musculus)
+
+#Loading the libraries might force other library dependencies to be loaded (just like for the install)</code></pre>
 <p>Now that we have all the code…</p>
 <p>Let’s get some data!</p>
 </div>
@@ -520,18 +455,13 @@ and see the data.</p>
 #Just like we do for dataframe, we can locate a list item like this: 
 #list[]
 
-read.delim(files[1], nrow=5)</code></pre>
-<pre><code>##    EntrezID GeneLength Count
-## 1    497097       3634     1
-## 2 100503874       3259     0
-## 3 100038431       1634     0
-## 4     19888       9747     0
-## 5     20671       3130     1</code></pre>
-<pre class="r"><code>#Remember, if you forget what kind of thing a variable is, you can use the str() function to get some more information. 
+read.delim(files[1], nrow=5)
 
-str(files)</code></pre>
-<pre><code>##  chr [1:9] &quot;GSM1545535_10_6_5_11.txt&quot; &quot;GSM1545536_9_6_5_11.txt&quot; ...</code></pre>
-<pre class="r"><code>#Take a look at the first five lines in the first file in the list. What kind of information do we have? Does it look even a little like something we&#39;ve seen before?
+#Remember, if you forget what kind of thing a variable is, you can use the str() function to get some more information. 
+
+str(files)
+
+#Take a look at the first five lines in the first file in the list. What kind of information do we have? Does it look even a little like something we&#39;ve seen before?
 
 #It&#39;s pretty cool we can see the gene counts for all the genes in a single sample, but we would really like to process all of the samples together. Fortunately, there is a package that can help us with that. 
 #The package is call &quot;edgeR&quot; and we will use the readDGE() function to process all the samples in the same place. 
@@ -545,48 +475,10 @@ str(files)</code></pre>
 x &lt;- readDGE(files, columns=c(1,3))
 
 #You can use the dim() function to see how many rows and columns the pivot table has. It should have as many rows as there are genes (these are the &#39;keys&#39;) and as many columns as there are samples (in this case, 9)
-dim(x)</code></pre>
-<pre><code>## [1] 27179     9</code></pre>
-<pre class="r"><code>#You can also use our familiar head() function to see what this weird &#39;DGEList&#39; thing looks like.  
+dim(x)
+
+#You can also use our familiar head() function to see what this weird &#39;DGEList&#39; thing looks like.  
 head(x)</code></pre>
-<pre><code>## An object of class &quot;DGEList&quot;
-## $samples
-##                                         files group lib.size norm.factors
-## GSM1545535_10_6_5_11 GSM1545535_10_6_5_11.txt     1 32863052            1
-## GSM1545536_9_6_5_11   GSM1545536_9_6_5_11.txt     1 35335491            1
-## GSM1545538_purep53     GSM1545538_purep53.txt     1 57160817            1
-## GSM1545539_JMS8-2       GSM1545539_JMS8-2.txt     1 51368625            1
-## GSM1545540_JMS8-3       GSM1545540_JMS8-3.txt     1 75795034            1
-## GSM1545541_JMS8-4       GSM1545541_JMS8-4.txt     1 60517657            1
-## GSM1545542_JMS8-5       GSM1545542_JMS8-5.txt     1 55086324            1
-## GSM1545544_JMS9-P7c   GSM1545544_JMS9-P7c.txt     1 21311068            1
-## GSM1545545_JMS9-P8c   GSM1545545_JMS9-P8c.txt     1 19958838            1
-## 
-## $counts
-##            Samples
-## Tags        GSM1545535_10_6_5_11 GSM1545536_9_6_5_11 GSM1545538_purep53
-##   497097                       1                   2                342
-##   100503874                    0                   0                  5
-##   100038431                    0                   0                  0
-##   19888                        0                   1                  0
-##   20671                        1                   1                 76
-##   27395                      431                 771               1368
-##            Samples
-## Tags        GSM1545539_JMS8-2 GSM1545540_JMS8-3 GSM1545541_JMS8-4
-##   497097                  526                 3                 3
-##   100503874                 6                 0                 0
-##   100038431                 0                 0                 0
-##   19888                     0                17                 2
-##   20671                    40                33                14
-##   27395                  1268              1564               769
-##            Samples
-## Tags        GSM1545542_JMS8-5 GSM1545544_JMS9-P7c GSM1545545_JMS9-P8c
-##   497097                  535                   2                   0
-##   100503874                 5                   0                   0
-##   100038431                 1                   0                   0
-##   19888                     0                   1                   0
-##   20671                    98                  18                   8
-##   27395                   818                 468                 342</code></pre>
 </div>
 <div id="tasks" class="section level2">
 <h2>Tasks</h2>
@@ -595,17 +487,6 @@ head(x)</code></pre>
 file in the files list.</li>
 </ol>
 <pre class="r"><code>read.delim(files[2], nrows = 10)</code></pre>
-<pre><code>##     EntrezID GeneLength Count
-## 1     497097       3634     2
-## 2  100503874       3259     0
-## 3  100038431       1634     0
-## 4      19888       9747     1
-## 5      20671       3130     1
-## 6      27395       4203   771
-## 7      18777       2433  1722
-## 8  100503730        799     8
-## 9      21399       2847   977
-## 10     58175       2241   358</code></pre>
 <ol start="2" style="list-style-type: decimal">
 <li>Take a look at the output from the following piece of code. Compare
 the output to the sample names in ‘x’.<br />
@@ -625,8 +506,6 @@ Why do we give the substring function the number 12?
 </ol>
 <pre class="r"><code>samplenames &lt;- substring(colnames(x), 12, nchar(colnames(x)))
 samplenames</code></pre>
-<pre><code>## [1] &quot;10_6_5_11&quot; &quot;9_6_5_11&quot;  &quot;purep53&quot;   &quot;JMS8-2&quot;    &quot;JMS8-3&quot;    &quot;JMS8-4&quot;   
-## [7] &quot;JMS8-5&quot;    &quot;JMS9-P7c&quot;  &quot;JMS9-P8c&quot;</code></pre>
 <ol start="3" style="list-style-type: decimal">
 <li>The samplenames look nice, and we would like to save them in our
 DGEList named x, instead of what is there now. We can do that with this
@@ -657,49 +536,10 @@ entries there are in the new data? Does it make sense?
 </ol>
 <p>X is now the gene names that was stored in the row originally.</p>
 <pre class="r"><code>geneid &lt;- rownames(x)
-genes &lt;- select(Mus.musculus, keys=geneid, columns=c(&quot;SYMBOL&quot;, &quot;TXCHROM&quot;), keytype=&quot;ENTREZID&quot;)</code></pre>
-<pre><code>## &#39;select()&#39; returned 1:many mapping between keys and columns</code></pre>
-<pre class="r"><code>genes &lt;- genes[!duplicated(genes$ENTREZID),]
+genes &lt;- select(Mus.musculus, keys=geneid, columns=c(&quot;SYMBOL&quot;, &quot;TXCHROM&quot;), keytype=&quot;ENTREZID&quot;)
+genes &lt;- genes[!duplicated(genes$ENTREZID),]
 x$genes &lt;- genes
 x</code></pre>
-<pre><code>## An object of class &quot;DGEList&quot;
-## $samples
-##                              files group lib.size norm.factors
-## 10_6_5_11 GSM1545535_10_6_5_11.txt     1 32863052            1
-## 9_6_5_11   GSM1545536_9_6_5_11.txt     1 35335491            1
-## purep53     GSM1545538_purep53.txt     1 57160817            1
-## JMS8-2       GSM1545539_JMS8-2.txt     1 51368625            1
-## JMS8-3       GSM1545540_JMS8-3.txt     1 75795034            1
-## JMS8-4       GSM1545541_JMS8-4.txt     1 60517657            1
-## JMS8-5       GSM1545542_JMS8-5.txt     1 55086324            1
-## JMS9-P7c   GSM1545544_JMS9-P7c.txt     1 21311068            1
-## JMS9-P8c   GSM1545545_JMS9-P8c.txt     1 19958838            1
-## 
-## $counts
-##            Samples
-## Tags        10_6_5_11 9_6_5_11 purep53 JMS8-2 JMS8-3 JMS8-4 JMS8-5 JMS9-P7c
-##   497097            1        2     342    526      3      3    535        2
-##   100503874         0        0       5      6      0      0      5        0
-##   100038431         0        0       0      0      0      0      1        0
-##   19888             0        1       0      0     17      2      0        1
-##   20671             1        1      76     40     33     14     98       18
-##            Samples
-## Tags        JMS9-P8c
-##   497097           0
-##   100503874        0
-##   100038431        0
-##   19888            0
-##   20671            8
-## 27174 more rows ...
-## 
-## $genes
-##    ENTREZID  SYMBOL TXCHROM
-## 1    497097    Xkr4    chr1
-## 2 100503874 Gm19938    &lt;NA&gt;
-## 3 100038431 Gm10568    &lt;NA&gt;
-## 4     19888     Rp1    chr1
-## 5     20671   Sox17    chr1
-## 27174 more rows ...</code></pre>
 <div id="graduate-students" class="section level3">
 <h3>Graduate students:</h3>
 <ol start="6" style="list-style-type: decimal">
