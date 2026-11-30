@@ -198,6 +198,8 @@ nrow(sparkles)
 # C. Compare the actual number of rows with the expected number.
 # The number of rows should match the combined number of Premium and Ideal diamonds.
 
+#MM- Does it? This is a small enough set that you can check with visual inspection 
+
 ```
 
 
