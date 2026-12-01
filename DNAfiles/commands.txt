@@ -1,0 +1,44 @@
+    1  #Cootie Catcher / High Low Game
+    2  # The player answers five multiple choice questions
+    3  #!/bin/bash
+    4  #This is where you will write your CootieCatcher.sh script
+    5  nano CootieCatcher.sh
+    6  #!/bin/bash
+    7  ls
+    8  #!/bin/bash
+    9  quarto preview /workspaces/Intro/samples/startup.qmd --no-browser --no-watch-inputs
+   10  r
+   11  R
+   12  quarto preview /workspaces/Intro/samples/startup.qmd --no-browser --no-watch-inputs
+   13  q() R
+   14  quarto preview /workspaces/Intro/samples/Penguin_Olivia.qmd --no-browser --no-watch-inputs
+   15  r
+   16  R
+   17  colnames(data) <- c("Gene", basename(file))
+   18  })
+   19  counts <- do.call(
+   20  )
+   21  rownames(counts) <- count_list[[1]]$Gene
+   22  colnames(counts) <- sub(
+   23  )
+   24  head(counts)
+   25  dim(counts)
+   26  ```
+   27  q()
+   28  pwd
+   29  ls
+   30  cd DNAfiles
+   31  ls
+   32  echo "Olivia Hagedoorn - Dataset k" > README
+   33  grep "^#CHROM" header.vcf > VariantsHeader_Filek.vcf
+   34  grep -v "^#" DNApractice-Lab2k.vcf >> VariantsHeader_Filek.vcf
+   35  head -3 VariantsHeader_Filek.vcf
+   36  grep -vc "^#" DNApractice-Lab2k.vcf > allVark.txt
+   37  cat allVark.txt
+   38  awk -F '\t' '$3 == "." && $8 ~ /(^|;)AC=2(;|$)/' DNApractice-Lab2k.vcf > BestVariants_Groupk.vcf
+   39  wc -l < BestVariants_Groupk.vcf
+   40  echo "Variants without an ID and with AC=2: $(wc -l < BestVariants_Groupk.vcf)" >> README
+   41  cat README
+   42  cat allVark.txt
+   43  head BestVariants_Groupk.vcf
+   44  history > commands.txt
