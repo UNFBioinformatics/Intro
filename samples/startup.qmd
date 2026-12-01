@@ -1,8 +1,21 @@
 ---
-title: Startup in R with Project Quarto! 
+title: New Quarto Project
 format: html
 ---
-## Title 
+## Answers to assignment questions
+
+* The frames on my screen include the explorer frame, the code frame, and the terminalframe. The explorer frame shows all of my files and folders. The code frame is where code is written and the terminalframe shows the results of the code that is run.
+* A Quarto project is associated with the .qmd extension. 
+* The advantage of Quarto is that it allows text, code, and output to be combined in a single document. Thus, it is easier to keep track of the code and its results, and to share the information.
+* The purpose of a Markdown file is to keep explanations for computational problems and the code we use to solve them next to each other in the same document. This is where you can write description about your project and the data you are working with.
+* An Html file is generated when I click the preview button. 
+* The summary statistics displayed in the Html file include the minimum, 1st quartile, median, mean, 3rd quartile, and maximum of 100 random numbers generated from a normal distribution. I think the preview button generated the Html file in webpage format which contains the output of the code from the Markdown file. The Html file is viewable in a browser.
+Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+'-2.6072 -0.8761 -0.1316 -0.1122  0.7528  1.8289'
+* The summary statistics changed when I clicked preview again because the random numbers generated from a normal distribution are different each time the code is run. This makes the summary statistics also different.
+Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+'-2.96829 -0.68958  0.25340  0.06135  0.73878  2.29564' 
+
 
 The purpose of a Markdown file is to keep explanations for computational problems and the code we use to solve them next to each other in the same document. This is where you can write description about your project and the data you are working with. 
 
