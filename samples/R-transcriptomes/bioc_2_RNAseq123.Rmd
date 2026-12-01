@@ -116,7 +116,7 @@ tb <- table(rowSums(x$counts==0)==9)
 tb["TRUE"]/(tb["FALSE"]+tb["TRUE"])
 
 ```
-The filterByExpr function in the edgeR package provides an automatic way to filter genes. By default, the function keeps genes with about 10 read counts or more in at least three samples in this data.
+The filterByExpr function in the limma package provides an automatic way to filter genes. By default, the function keeps genes with about 10 read counts or more in at least three samples in this data.
 
 ```{r mamFilter}
 
@@ -239,23 +239,25 @@ head(cam.BasalvsLP,5)
 1. Take a closer look at the unsupervised clustering plot.
 <ol type="a">
   <li>   How much variability in the dataset is represented by dimension 1? 
-  #The majority of the variability in the dataset is represented by dimension 1.
+  72% of variability in the dataset is represented by dimension 1.
   <li> How much variability in the dataset is represented by dimension 2?
-  #Dimension 2 represents less variability than dimension 1.
+  13% of variability in the dataset is represented by dimension 2.
      <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
-  #Dimension 3 represents less variability than dimension 2.
+  The variability in dimension 3 will be lower than dimension 2.
   <li> If you repeated this experiment with old female mice vs. young female mice, and with pregnant vs virgin mice, what other factors might you want to investigate on the MDS plot (give the factors an appropriate name that you could use as a variable in your code)? 
-  #Factors such as age and pregnancy status.
+  Factors to be investigated are age and pregnancy. 
   <li> If old mouse samples appeared on the MDS plot at (0,-2) and young mouse samples appear at (0, 2), would you account for this experimental factor in your analysis? 
-  #Yes, age should be accounted for in the analysis. 
+  Yes, age should be accounted for in the analysis. Age contributes to the variability in the dataset, as shown by the separation of old and young mouse samples on the MDS plot.
 </ol>  
 
 
 2. What are the top 10 DE genes between luminal progenitors (LP) and mature luminal (ML) cells, organized by largest fold change? What proportion are upregulated vs downregulated? 
 
-#The top 10 differentially expressed genes ranked by log-fold-change are: Lao (5.095), Dppa1 (4.993), Cyp4x1 (4.781), Slitrk4(4.714), Spp1 (4.650), 2310057J18Rik (4.444), Fxyd2 (-4.348), Disp2 (-4.269), Erc2 (-4.139), and Sprr2f (-4.073). Positive log-fold-changes indicate higher expression in LP cells and negative values indicate higher expression in ML cells. Of the 10 genes, 6 (60%) are upregulated in LP and 4 (40%) are higher in ML. 
+The top 10 differentially expressed genes ranked by log-fold-change are: Lao1 (5.095), Dppa1 (4.993), Cyp4x1 (4.781), Slitrk4(4.714), Spp1 (4.650), 2310057J18Rik (4.444), Fxyd2 (-4.348), Disp2 (-4.269), Erc2 (-4.139), and Sprr2f (-4.073). Positive log-fold-changes indicate higher expression in LP cells and negative values indicate higher expression in ML cells. Of the 10 genes, 6 (60%) are upregulated in LP and 4 (40%) are higher in ML. This can be determined by R code using the `topTreat` function from the limma package.
 
-3. What are the top 5 DE pathways between luminal progenitors (LP) and mature luminal (ML) cells?  Explore these pathways (on the internet), and write a short analysis of whether these make sense, comparing and contrasting to the outcomes we saw in lecture for DE pathways between basal and LP cells 
+3. What are the top 5 DE pathways between luminal progenitors (LP) and mature luminal (ML) cells?  Explore these pathways (on the internet), and write a short analysis of whether these make sense, comparing and contrasting to the outcomes we saw in lecture for DE pathways between basal and LP cells. 
+The top 5 DE pathways between LP and ML cells are: LIM_MAMMARY_LUMINAL_MATURE_UP, LIM_MAMMARY_LUMINAL_MATURE_DN, REACTOME_RESPIRATORY_ELECTRON_TRANSPORT, LIM_MAMMARY_LUMINAL_PROGENITOR_UP, and REACTOME_RESPIRATORY_ELECTRON_TRANSPORT_ATP_SYNTHESIS_BY_CHEMIOSMOTIC_COUPLING_AND_HEAT_PRODUCTION_BY_UNCOUPLING_PROTEINS_. This makes sense, as genes upregulated in luminal progenitor cells have higher expression in LP than ML. Genes related to mature luminal cells and mitochondrial respiration have higher expression in ML than LP, meaning the mature cells have higher metabolic demands. 
+Both LP vs ML and basal vs LP comparisons identified LIM_MAMMARY pathways as within the top enriched pathways. This demonstrates that the cells cluster according to their mammary cell type. However, while basal vs LP is dominanted by stem cell and cell cycle and proliferation pathways, LP vs ML compares cells within the luminal lineage, and is more characterized by mature luminal cell differentiation and mitochondrial respiration pathways.
 
 ```{r LPvsML}
   lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
@@ -271,8 +273,12 @@ head(cam.LPvsMP,5)
 ### Graduate students: 
 
 4. Go the vignette and find a piece of code in section 6 or 7 that does something that I didn't put in the current analysis. Try it out on your own and put it here. 
+section 7
 
-```{r trysomethingnew}
+Section 7 of the vignette demonstrates how to plot the mean-difference (MD) plot for the first coefficient in the fitted model.
 
+```{r}
+plotMD(tfit, column=1, status=dt[,1], main=colnames(tfit)[1], 
+       xlim=c(-8,13))
 ```
  
