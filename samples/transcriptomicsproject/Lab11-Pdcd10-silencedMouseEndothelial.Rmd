@@ -1,0 +1,272 @@
+---
+title: "RNASeq Analysis of Pdcd10-silenced Mouse Endothelial Cells"
+author: "Rhiannon Figueroa"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+#if (!require("BiocManager", quietly = TRUE))
+ #   install.packages("BiocManager")
+#BiocManager::install(c("limma", "edgeR", "Mus.musculus"), ask = FALSE)
+#BiocManager::install(version = "3.20", ask = FALSE)
+
+#BiocManager::install("Mus.musculus")
+
+```
+
+## Introduction
+In this analysis, we will explore the effects of Pdcd10 silencing on gene expression in mouse endothelial cells.
+The transcriptomics workflow we use consists of limma and edgeR for differential gene expression analysis.
+```{r ExploreLibs, quietly = TRUE}
+
+# Load the packages required for annotation, filtering, and differential expression analysis.
+library(RNAseq123)
+library(limma)
+library(edgeR)
+library(Mus.musculus)
+
+library(RColorBrewer)
+
+# RNAseq123 and the package libraries may load additional dependencies.
+
+```
+
+#GSE186523 Pdcd10 Endothelial Dataset
+
+Cerebral cavernous malformations (CCMs) are vascular malformations resulting from small clusters of blood vessels in the brain or spinal cord.
+CCMs can be sporadic or familial, although the genetic basis of the disease remains incompletely understood.
+The rarest genetic cause of familial CCMs (FCCMs) is loss-of-function mutations in the PDCD10 gene, which encodes the protein critical for endothelial cell function and intracranial angiogenesis.
+The study we are analyzing investigated Pdcd10 silencing in mouse endothelial cells by employing transcriptomics.
+RNA sequencing was executed in wild-type and Pdcd10-silenced mouse aortic murine immortalized endothelial cells.
+Differential gene expression was analyzed to identify novel genes and molecular pathways regulated by Pdcd10.
+
+```{r pdcd10}
+# The decompressed RSEM .txt files are provided as GSE186523_RAW.tar contents.
+files <- c(
+  "GSM5655228_CTRL_III_Exp.genes.results.txt",
+  "GSM5655229_CTRL_II_Exp.genes.results.txt",
+  "GSM5655230_CTRL_I_Exp.genes.results.txt",
+  "GSM5655231_Silenz_III_Exp.genes.results.txt",
+  "GSM5655232_Silenz_II_Exp.genes.results.txt",
+  "GSM5655233_Silenz_I_Exp.genes.results.txt"
+)
+
+
+#Column 1 = gene ID, column 5 = expected count
+x <- readDGE(files, columns=c(1,5), path=dirname(knitr::current_input()))
+
+
+```
+
+Below we are taking a look at the data structure and exploring the dataset.
+
+```{r viewExperiment}
+
+#Look at the first few lines of one of the files to get an idea of the data structure.
+#read.delim()
+#read.delim(files[1], nrow=5)
+
+#The dim() function shows the number of rows and columns in the dataset. The amount of rows corresponds to the number of genes, and the amount of columns corresponds to the number of samples.
+#dim(x)
+#head(x$counts)
+
+#The head() function shows the first few rows of the dataset. The str() function shows the structure of the dataset.
+#str(x)
+#head(x)
+
+
+```
+
+```{r editExperiment}
+#Samples are named according to their experimental group and replicate. 
+colnames(x) <- c("CTRL_III", "CTRL_II", "CTRL_I",
+                 "Silenz_III", "Silenz_II", "Silenz_I")
+
+# Annotate the Ensembl IDs with gene names, Entrez IDs, and chromosome locations.
+#Strip Ensembl version suffixes before using the mouse annotation package.
+geneid <- sub("\\..*$", "", rownames(x))
+genes <- select(Mus.musculus, keys=geneid,
+                columns=c("ENSEMBL", "ENTREZID", "SYMBOL", "TXCHROM"),
+                keytype="ENSEMBL")
+genes <- genes[!duplicated(genes$ENSEMBL),]
+genes <- genes[match(geneid, genes$ENSEMBL),]
+gene_keep <- !is.na(genes$ENTREZID) & !duplicated(genes$ENTREZID)
+x <- x[gene_keep,,keep.lib.sizes=FALSE]
+x$genes <- genes[gene_keep,]
+rownames(x) <- x$genes$ENTREZID
+
+```
+## Sample Labels
+
+The samples are grouped into two experimental conditions: control and silenced. They are all mouse endothelial cells, so we do not have different cell types.
+
+```{r groupLabels}
+#Assign the experimental group labels to the samples.
+group <- as.factor(c("CTRL", "CTRL", "CTRL",
+                     "Silenz", "Silenz", "Silenz"))
+
+# Add the control and silenced group labels to the sample metadata.
+x$samples$group <- group
+
+
+```
+## Data Transformation
+
+Raw counts depend on sequencing depth and gene length, so we transform them to CPM and log-CPM values for better comparison.
+
+```{r dataTrans}
+
+# Convert raw counts to CPM and log-CPM values using edgeR.
+cpm <- cpm(x)
+lcpm <- cpm(x, log=TRUE)
+
+```
+### Remove genes with no counts, or spurious counts
+
+We are checking the amount of annotated genes that have no counts in any of the samples.
+
+
+```{r noCount}
+#Check how many genes have no counts in all samples.
+tb <- table(rowSums(x$counts==0)==6)
+
+# Calculate the proportion of annotated genes with no counts in all six samples.
+mean(rowSums(x$counts == 0) == ncol(x$counts))
+
+```
+
+We filter out genes with low expression using the filterByExpr function from the edgeR package.
+
+```{r mamFilter}
+
+# Keep genes that pass edgeR's expression threshold for at least three samples.
+keep.exprs <- filterByExpr(x, group=group)
+x2 <- x[keep.exprs,, keep.lib.sizes=FALSE]
+lcpm2 <- cpm(x2, log=TRUE)
+```
+
+## Unsupervised clustering Plot
+
+An unsupervised cluster plot can be created with limma's `plotMDS()` function. It separates samples according to the dimensions that explain the largest differences in expression, without using the treatment labels to calculate the clustering.
+
+The MDS and PCA plots below show whether the control and Pdcd10-silenced replicates cluster by experimental group. Dimension 1 and principal component 1 explain the largest amount of variation; later dimensions explain progressively less.
+
+```{r clusterPlot}
+
+# Assign colors to the control and silenced groups and examine MDS dimensions 1 and 2.
+pal <- brewer.pal(max(3, nlevels(group)), "Set1")
+col.group <- pal[as.numeric(group)]
+
+plotMDS(lcpm2, labels=as.character(group), col = col.group)
+title(main = "MDS Plot: Pdcd10 Silenced vs Control")
+
+pca <- prcomp(t(lcpm2), scale. = FALSE)
+var_exp <- round(100*(pca$sdev^2)/sum(pca$sdev^2), 1)
+
+plot(pca$x[,1], pca$x[,2], col=col.group, pch=19, cex=1.5, xlab=paste0("PC1: ", var_exp[1], "% variance"), ylab=paste0("PC2: ", var_exp[2], "% variance"), main="PCA Plot by Treatment Group")
+
+text(pca$x[,1], pca$x[,2], labels=colnames(lcpm2), pos=3, cex= 0.85)
+legend("topright", legend=levels(group), col=pal[seq_along(levels(group))])
+
+#We skipped the analysis by lane; the group data gets us to the interesting biology
+
+```
+
+We construct the design matrix and contrast matrix for the comparison between Pdcd10 silenced and control groups.
+
+```{r mathStuff}
+# Build the design and contrast matrices for the differential expression model.
+
+# Define the model so each treatment group has its own coefficient.
+design <- model.matrix(~0+group)
+colnames(design) <- gsub("group", "", colnames(design))
+
+# Compare Pdcd10-silenced cells against control cells.
+
+contr.matrix <- makeContrasts(
+   SilenzvsCTRL = Silenz - CTRL,
+   levels = colnames(design))
+
+
+# Examine mean-variance characteristics after voom transformation.
+par(mfrow=c(1,2))
+v <- voom(x2, design, plot=TRUE)
+
+# Fit the linear model, apply the silenced-versus-control contrast, and calculate moderated statistics.
+vfit <- lmFit(v, design)
+vfit <- contrasts.fit(vfit, contrasts=contr.matrix)
+efit <- eBayes(vfit)
+
+# efit is the adjusted model used for differential expression summaries.
+
+# Plot the final mean-variance trend.
+plotSA(efit, main="Final model: Mean-variance trend")
+par(mfrow=c(1,1))
+
+```
+
+## Differentially Expressed Genes
+We summarize genes that are significantly up- and down-regulated between the Pdcd10 silenced and control groups.
+We use the decideTests() function to summarize the results of the differential expression analysis.
+We use treat() to apply a stricter fold change cut-off.
+We use camera() to test for enrichment of differentially expressed genes in gene sets.
+
+```{r DEGs}
+# Summarize differentially expressed genes using the default adjusted p-value cutoff.
+summary(decideTests(efit))
+
+# Apply a stricter log-fold-change cutoff of 1 and summarize the resulting genes.
+lfcfit <- treat(vfit, lfc=1)
+dt <- decideTests(lfcfit)
+summary(dt)
+
+# The decideTests() result uses 0 for unchanged genes, 1 for up-regulated genes, and -1 for down-regulated genes.
+# Preview the first 20 annotated gene symbols from the model.
+head(efit$genes$SYMBOL, n=20)
+
+# Use topTreat() to list the strongest genes using both fold change and adjusted significance.
+
+deg_table <- topTreat(lfcfit, coef = 1, n = Inf)
+head(deg_table, n = 20)
+
+# Test the mouse C2 pathway collection for enrichment.
+c2_path <- system.file("extdata", "mouse_c2_v5p1.rda", package = "RNAseq123")
+if (nzchar(c2_path)) {
+  load(c2_path)
+  idx <- ids2indices(Mm.c2, id = rownames(v))
+  cam.SilenzvsCTRL <- camera(v, idx, design, contrast = contr.matrix[, 1])
+  head(cam.SilenzvsCTRL, n = 10)
+} else {
+  message("RNAseq123 not installed; skipping camera() pathway test.")
+}
+
+
+```
+
+## Conclusion
+Through RNAseq123 analysis of Pcdc10-silenced (Silenz) and control (CTRL) mouse endothelial cells (n=3 per group), filterByExpr() removed lowly expressed transcripts and retained 14,203 expressed genes.
+There was 30.7% of annotated genes with 0 counts across all six samples. 
+The eBayes() function identified 4 upregulated and 1 downregulated gene under the default threshold. 
+The stricter treat(lfc=1) identified 0 genes that passed fold-change significance. This shows us that three biological replicates per condition is a limitation for differential expression analysis. 
+
+The MDS clustering shows that the Silenz and CTRL groups are largely separated, indicating distinct gene expression profiles between the two conditions.
+The PCA analysis further supports the distinct separation of the Silenz and CTRL groups, highlighting the impact of Pcdc10 silencing on the transcriptomic profile of mouse endothelial cells.
+
+The top differentially expressed genes are listed in the deg_table, with the most significant genes being those with the largest fold changes and the smallest adjusted p-values.
+Organized by log fold change, the top differentially expressed genes are: Ghrh (5.719680), Grp15lg (5.132804), Car9 (3.829021), Ush2a (3.450612), Aire (3.264442), Csf2rb (2.889514), AU021092 (2.867634), Adam8 (2.845229), Atp2a3 (2.722957), Mamdc2 (2.694830). 
+As these genes have positive log fold changes, they are upregulated in the Pcdc10-silenced group compared to the control group.
+A common theme among these genes is involvement in hypoxia adaptation, stress, and immune and vascular activation.
+This tells us that loss of Pcdc10 in mouse endothelial cells induces a transcriptomic response that shifts cells into an activated hypoxia and stress responsive state. 
+
+The top-ranked genes in the deg_table and the camera() pathway analysis are as dollows.
+Significantly upregulated genes include SIMENZA_HIF1_TARGETS, BIOCARTA_GLYCOLYSIS_PATHWAY, and QI_HYPOXIA. 
+Significantly downregulated genes include SOTIRIOU_BREAST_CANCER_GRADE_1_VS_3_UP, ROSTY_CERVICAL_CANCER_PROLIFERATION_CLUSTER, ZHOU_CELL_CYCLE_GENES_IN_IR_RESPONSE_24HR, ZHAN_MULTIPLE_MYELOMA_PR_UP, MISSIAGLIA_REGULATED_BY_METHYLATION_DN, TANG_SENESCENCE_TP53_TARGETS_DN, and GOBERT_OLIGODENDROCYTE_DIFFERENTIATION_UP. 
+This demonstrates that Pcdc10 loss in mouse endothelial cells disrupts normal endothelial homeostasis and drive hypoxia/HIF-1α and glycolytic pathways upwards. 
+Meanwhile, cell and proliferation pathways are negatively regulated, indicating a shift away from normal cell cycle progression and proliferation in response to Pcdc10 loss.
+These results are consistent with endothelial dysfunction and vascular remodeling in cerebral cavernous malformations.
+
+For future directions, I would export the full deg_table and camera() results to CVS files, inspect the PCA and MDS plots closely for any small replicate or batch effects. 
+I would follow up on candidate hypoxia and endothelial remodeling genes, such as Serpine1, Car9, Gbe1, and Ndrg1, using targeted validation or comparison against independent Pcdc10 endothelial data sets. 

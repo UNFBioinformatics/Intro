@@ -11,7 +11,7 @@
 
 <meta name="author" content="Dr. Mooney" />
 
-<meta name="date" content="2026-10-22" />
+<meta name="date" content="2026-12-01" />
 
 <title>Introduction to RNAseq123</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">Introduction to RNAseq123</h1>
 <h4 class="author">Dr. Mooney</h4>
-<h4 class="date">2026-10-22</h4>
+<h4 class="date">2026-12-01</h4>
 
 </div>
 
@@ -365,30 +365,28 @@ transcriptomics (or RNA-Seq data). Let’s see if we can use the
 <pre class="r"><code>#Normally, we would check and see if we already have the Bioconductor manager installed. If not, install it, otherwise proceed). I did this part on the R command line using a terminal. 
 
 if (!require(&quot;BiocManager&quot;, quietly = TRUE))
-    install.packages(&quot;BiocManager&quot;)
-
-#The transcriptomic package that we want to look at is also already installed locally in CoCal
+    install.packages(&quot;BiocManager&quot;)</code></pre>
+<pre><code>## Bioconductor version &#39;3.23&#39; is out-of-date; the current release version &#39;3.24&#39;
+##   is available with R version &#39;4.6&#39;; see https://bioconductor.org/install</code></pre>
+<pre class="r"><code>#The transcriptomic package that we want to look at is also already installed locally in CoCal
 
 BiocManager::install(&quot;RNAseq123&quot;)</code></pre>
 <pre><code>## &#39;getOption(&quot;repos&quot;)&#39; replaces Bioconductor standard repositories, see
 ## &#39;help(&quot;repositories&quot;, package = &quot;BiocManager&quot;)&#39; for details.
 ## Replacement repositories:
-##     CRAN: https://p3m.dev/cran/__linux__/noble/latest</code></pre>
-<pre><code>## Bioconductor version 3.23 (BiocManager 1.30.27), R 4.6.1 (2026-06-24)</code></pre>
-<pre><code>## Installing package(s) &#39;RNAseq123&#39;</code></pre>
-<pre><code>## also installing the dependency &#39;BiocWorkflowTools&#39;</code></pre>
-<pre><code>## Warning in install.packages(...): installation of package &#39;BiocWorkflowTools&#39;
-## had non-zero exit status</code></pre>
-<pre><code>## Warning in install.packages(...): installation of package &#39;RNAseq123&#39; had
-## non-zero exit status</code></pre>
-<pre><code>## Old packages: &#39;class&#39;, &#39;cluster&#39;, &#39;foreign&#39;, &#39;KernSmooth&#39;, &#39;lattice&#39;, &#39;MASS&#39;,
-##   &#39;Matrix&#39;, &#39;nlme&#39;, &#39;nnet&#39;, &#39;spatial&#39;, &#39;survival&#39;</code></pre>
+##     CRAN: https://p3m.dev/cran/__linux__/resolute/latest</code></pre>
+<pre><code>## Bioconductor version 3.23 (BiocManager 1.30.27), R 4.6.2 (2026-10-29)</code></pre>
+<pre><code>## Warning: package(s) not installed when version(s) same as or greater than current; use
+##   `force = TRUE` to re-install: &#39;RNAseq123&#39;</code></pre>
+<pre><code>## Old packages: &#39;curl&#39;, &#39;ggplot2&#39;, &#39;languageserver&#39;, &#39;littler&#39;, &#39;openssl&#39;,
+##   &#39;otel&#39;, &#39;pak&#39;, &#39;processx&#39;, &#39;RcppArmadillo&#39;, &#39;RSQLite&#39;, &#39;S7&#39;, &#39;sass&#39;,
+##   &#39;TeachingDemos&#39;, &#39;tinytex&#39;, &#39;mgcv&#39;, &#39;nlme&#39;, &#39;survival&#39;</code></pre>
 <pre class="r"><code>BiocManager::install(&quot;Mus.musculus&quot;, ask=FALSE, update=FALSE)</code></pre>
 <pre><code>## &#39;getOption(&quot;repos&quot;)&#39; replaces Bioconductor standard repositories, see
 ## &#39;help(&quot;repositories&quot;, package = &quot;BiocManager&quot;)&#39; for details.
 ## Replacement repositories:
-##     CRAN: https://p3m.dev/cran/__linux__/noble/latest</code></pre>
-<pre><code>## Bioconductor version 3.23 (BiocManager 1.30.27), R 4.6.1 (2026-06-24)</code></pre>
+##     CRAN: https://p3m.dev/cran/__linux__/resolute/latest
+## Bioconductor version 3.23 (BiocManager 1.30.27), R 4.6.2 (2026-10-29)</code></pre>
 <pre><code>## Warning: package(s) not installed when version(s) same as or greater than current; use
 ##   `force = TRUE` to re-install: &#39;Mus.musculus&#39;</code></pre>
 </div>
@@ -596,19 +594,34 @@ head(x)</code></pre>
 <div id="tasks" class="section level2">
 <h2>Tasks</h2>
 <ol style="list-style-type: decimal">
-<li><p>Run the appropriate command to show the first 10 rows of the
-second file in the files list.</p></li>
-<li><p>Take a look at the output from the following piece of code.
-Compare the output to the sample names in ‘x’.</p></li>
+<li>Run the appropriate command to show the first 10 rows of the second
+file in the files list.</li>
+</ol>
+<pre class="r"><code>head(read.delim(files[2]), nrow=10)</code></pre>
+<pre><code>##    EntrezID GeneLength Count
+## 1    497097       3634     2
+## 2 100503874       3259     0
+## 3 100038431       1634     0
+## 4     19888       9747     1
+## 5     20671       3130     1
+## 6     27395       4203   771</code></pre>
+<ol start="2" style="list-style-type: decimal">
+<li>Take a look at the output from the following piece of code. Compare
+the output to the sample names in ‘x’.</li>
 </ol>
 <ol type="a">
 <li>
-What do you think the function colnames() does?<br />
-
+What do you think the function colnames() does? The function colnames()
+returns the column names of x.
 <li>
-What do you think the function substring() does?
+What do you think the function substring() does? The function
+substring() returns the characters from the 12th position to the end of
+each column name.
 <li>
-Why do we give the substring function the number 12?
+Why do we give the substring function the number 12? We give the
+substring function the number 12 because positions 1 through 11 contain
+the <code>GSM</code> accession and underscore, so 12 removes that prefix
+and starts the human-readable sample name.
 </ol>
 <pre class="r"><code>samplenames &lt;- substring(colnames(x), 12, nchar(colnames(x)))
 samplenames</code></pre>
@@ -620,13 +633,17 @@ DGEList named x, instead of what is there now. We can do that with this
 piece of code:</li>
 </ol>
 <pre class="r"><code>colnames(x) &lt;- samplenames</code></pre>
-<p>How do we check ‘x’ to make sure our new names stuck?</p>
+<p>How do we check ‘x’ to make sure our new names stuck?<br />
+#We can print the column names of x using colnames(x). That shows the
+sample names stored in x.</p>
 <ol start="4" style="list-style-type: decimal">
 <li>Speaking of names, those Entrez geneID’s were not very nice, and it
 would be so great if we had gene names we might recognize.</li>
 </ol>
 <p>Where might a bioinformatician go to get a map between a GeneID and a
-gene name?</p>
+gene name? A bioinformatician might go to an annotation database, such
+as the Mus.musculus annotation package from Bioconductor, to map gene
+IDs to gene names.</p>
 <ol start="5" style="list-style-type: decimal">
 <li>It turns out that this RNAseq123 package includes a Bioc package
 with a mapping tool particularly useful for this organism (it’s a mouse;
@@ -635,13 +652,17 @@ the package is called mus.musculus).</li>
 <p>Look at the output after running the following code chunk.</p>
 <ol type="a">
 <li>
-What information appears in our ‘x’ data now?<br />
-
+What information appears in our ‘x’ data now? The x data now includes a
+genes data frame with the ENTREZID, SYMBOL, and TXCHROM columns.
 <li>
-What line of code would you use to display just the new information?
-<li>
-What do you notice about how many ‘keys’ there are in x and how many
-entries there are in the new data? Does it make sense?
+What line of code would you use to display just the new information? You
+can use the code head(x<span class="math inline">\(genes) to display the
+new information.
+  &lt;li&gt;What do you notice about how many &#39;keys&#39; there are
+in x and how many entries there are in the new data? Does it make sense?
+  The number of rows in x\)</span>genes should match the number of rows
+in x. This makes sense because each row in x corresponds to a gene, and
+the genes data frame provides annotation for each gene.
 </ol>
 <pre class="r"><code>geneid &lt;- rownames(x)
 genes &lt;- select(Mus.musculus, keys=geneid, columns=c(&quot;SYMBOL&quot;, &quot;TXCHROM&quot;), keytype=&quot;ENTREZID&quot;)</code></pre>
