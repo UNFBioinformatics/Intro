@@ -11,3 +11,4 @@ quantile(ca$b, c(0.25, 0.75), na.rm = TRUE)
 
 # Look up the second spot by chain and residue number
 View(ca)
+
