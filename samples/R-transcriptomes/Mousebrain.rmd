@@ -143,6 +143,7 @@ if (length(idx) > 0) {
   message("No RNAseq123 gene sets matched the mapped Entrez IDs.")
 }
 #From these analyses, we can identify some of the top most DE genes as Sgk1, Fos, Arc, Egr4, and Fosb.
+#Sgk1 is a serine-threonine kinase involved in the cellualr stress response, Fos is a proto-oncogene involved in cell proliferation, Arc is a gene involved in synaptic plasticity, Egr4 is a transcription factor involved in neuronal development, and Fosb is another proto-oncogene involved in the regulation of gene expression.
 #We can also identify some of the top most DE pathways as FU_INTERACT_WITH_ALKBH8, REACTOME_PACKAGING_OF_TELOMERE_ENDS, and  LUI_THYROID_CANCER_CLUSTER_3. 
 #These pathways are involved in DNA reapir, telomere maintenance, and tumor supression, respectively. 
 #from this, we can see that fear-conditioned mice may be more suspectable to DNA damage and cancers. 
