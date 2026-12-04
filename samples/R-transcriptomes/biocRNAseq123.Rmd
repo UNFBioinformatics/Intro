@@ -14,7 +14,7 @@ knitr::opts_chunk$set(echo = TRUE)
 One of the biological applications we've seen before is transcriptomics (or RNA-Seq data). Let's see if we can use the 'RNASeq123' package to do some analysis 
 
 
-```{r Bioc123}
+```{r Bioc123, eval=FALSE}
 
 #Normally, we would check and see if we already have the Bioconductor manager installed. If not, install it, otherwise proceed). I did this part on the R command line using a terminal. 
 
@@ -151,8 +151,11 @@ head(x)
 ## Tasks 
 
 1. Run the appropriate command to show the first 10 rows of the second file in the files list. 
-read.delim(files[2], nrows = 10)
 
+```{r task1}
+files[2]
+read.delim(file= files[2], nrows = 10)
+```
 
 2. Take a look at the output from the following piece of code. Compare the output to the sample names in 'x'.  
 
@@ -163,24 +166,32 @@ read.delim(files[2], nrows = 10)
 </ol>
 
 ```{r whatsinaname}
+colnames(x)
 samplenames <- substring(colnames(x), 12, nchar(colnames(x)))
 samplenames
 ```
 
+a. colnames (x) displays the nine column names in x. Each column represents one of the mouse samples. 
+b. substring() extracts a part of each sample name, shortening it into a so-to-speak nickname or shorthand nomenclature. in this case, it keeps the text from character 12 
+through the end, so GSM1545539_JMS8-2 becomes JMS8-2. 
+c. The first three letters are G S M, then the acccession number which is seven digits, and an underscore, accounting for
+one character, summing up to 11 characters. The 12th character is the start of the shorter sample name.
 
 3. The samplenames look nice, and we would like to save them in our DGEList named x, instead of what is there now. We can do that with this piece of code: 
 
 ```{r brandnewname}
 
 colnames(x) <- samplenames
-
+colnames(x)
 ```
 
 How do we check 'x' to make sure our new names stuck?  
+You can use the colnames() function again to display the sample names in 'x' and see if they are the same as the samplenames we created.
 
 4. Speaking of names, those Entrez geneID's were not very nice, and it would be so great if we had gene names we might recognize. 
 
 Where might a bioinformatician go to get a map between a GeneID and a gene name? 
+Use of the Bioconductor annotation package Mus.musculus which can look up a mouse Entrez Gene ID and retrieve its corresponding gene name (SYMBOL). 
 
 5. It turns out that this RNAseq123 package includes a Bioc package with a mapping tool particularly useful for this organism (it's a mouse; the package is called mus.musculus). 
 
@@ -198,10 +209,20 @@ genes <- select(Mus.musculus, keys=geneid, columns=c("SYMBOL", "TXCHROM"), keyty
 genes <- genes[!duplicated(genes$ENTREZID),]
 x$genes <- genes
 x
+head(x$genes)
+length(geneid)
+nrow(x$genes)
 ```
+a. 'x' now has a gene annotation table named x$genes. It contains each Entrez Gene ID (ENTREZID) alongside its mouse gene name (SYMBOL) and the chromosome it is located on (TXCHROM).
+as well as the chromosome associated with its transcript (TXCHROM).
+b. x$genes displays the annotation table. You can use the command, head(x$genes) to preview the first six rows. 
+c. length(geneid) returns the number of Entrez Gene IDs in the original dataset, while nrow(x$genes) returns the number of unique entries in the annotation table. 
+The two numbers should be the same, as the code removes duplicate Entrez IDs, ensuring that each gene is represented only once in the annotation table.
+
 
 ### Graduate students: 
 
 6. Take a breather, there will be more questions for you later!
 
- 
+a. Dr. Mooney... I think I forgot how to breathe. 
+
