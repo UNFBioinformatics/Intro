@@ -240,9 +240,9 @@ head(cam.BasalvsLP,5)
 1. Take a closer look at the unsupervised clustering plot.
 <ol type="a">
   <li>   How much variability in the dataset is represented by dimension 1? 
-  #Most of the variability in the dataset is represented by dimension 1, as it "explains the most variation among samples"
+  #Most of the variability in the dataset is represented by dimension 1, as it "explains the most variation among samples." In this graph, dimesnion 1 accounts for 72% of the variation"
   <li> How much variability in the dataset is represented by dimension 2? 
-  #Probably still a good amount, but each dimension after dimension 1 has "snaller and smaller effects"  
+  #Probably still a good amount, but each dimension after dimension 1 has "snaller and smaller effects". In this graph, dimension 2 accounts for 13% of the variation   
   <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
   #Lower
   <li> If you repeated this experiment with old female mice vs. young female mice, and with pregnant vs virgin mice, what other factors might you want to investigate on the MDS plot (give the factors an appropriate name that you could use as a variable in your code)? 
