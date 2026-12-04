@@ -1,5 +1,5 @@
 ---
-title: "mouse brain transcriptome analysis"
+title: "Mouse Brain Transcriptome Analysis"
 author: "Waspinator"
 date: "`r Sys.Date()`"
 output: html_document
@@ -8,20 +8,12 @@ output: html_document
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
-
-## Introduction
-
-One of the biological applications we've seen before is transcriptomics (or RNA-Seq data). Let's see if we can use the 'RNASeq123' package to do some analysis 
-
-
 ```{r Bioc123}
 
-# Normally, we would check to see if BiocManager is available. If not, install it.
-# We avoid reinstalling packages during a render so the Rmd stays reproducible.
+# Check to see if BiocManager is available. If not, install it.
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
-
 # Install optional organism mapping packages only when needed; do not fail the
 # render if the package is unavailable in this environment.
 if (!requireNamespace("Mus.musculus", quietly = TRUE)) {
@@ -30,24 +22,11 @@ if (!requireNamespace("Mus.musculus", quietly = TRUE)) {
 
 ```
 
-## The RNAseq123 Vignette
-
-Vignettes are like the --help or man pages in bash, but MUCH nicer and typically more helpful. 
-
-If a vignette exists for a package, you can view it (in a web browser) using the browseVignettes() function with the package name, like below.  
-
-```{r 123Vignette}
-#library(RNAseq123)
-#browseVignettes("RNAseq123")
-```
-
-After you install the packages, you'll still need to load the libraries to use them. 
-
 ```{r ExploreLibs}
 
 suppressPackageStartupMessages({
   library(limma)
-  # library(Glimma)
+  library(Glimma)
   library(edgeR)
   if (requireNamespace("Mus.musculus", quietly = TRUE)) {
     library(Mus.musculus)
@@ -55,15 +34,116 @@ suppressPackageStartupMessages({
     message("Mus.musculus is unavailable; gene mapping examples will be skipped.")
   }
 })
-#files <- ("GPL6887_MouseWG-6_V2_0_R3_11278593_A.txt")
-#read.delim(files[1], nrow=20)
-# Loading the libraries might force other library dependencies to be loaded
-# (just like for the install).
-#tail(read.delim(files[1])
-
+#Grabbing our data from GEO using the code described on their website, since this dataset didn't like Dr. Mooney's way
+#Our dataset involves adult mice who were fear-conditioned using an audio cue followed by electric shocks. Our samples were taken from mice who were not fear conditioned (the home cage group) and mice who were fear conditioned with the samples taken 30 minutes post conditioning and 2 hours post conditioning. There were 4 mice per group, and a sample was taken from the amygdala of each mouse, for a total of 12 samples. 
 gset <- GEOquery::getGEO("GSE57465", GSEMatrix = TRUE, getGPL = FALSE)
 if (length(gset) > 1) idx <- grep("GPL6887", attr(gset, "names")) else idx <- 1
 gset <- gset[[idx]]
 expression <- Biobase::exprs(gset)
-head(expression[, c(1, 3), drop = FALSE])
+
+# I will also map the GPL6887 probe IDs to the Entrez IDs and symbols up here using the GEOquery package, as this made some of the later math things easier/less error prone. 
+platform <- GEOquery::getGEO("GPL6887", destdir = tempdir())
+probe_table <- GEOquery::Table(platform)
+probe_map <- probe_table[, c("ID", "Entrez_Gene_ID", "Symbol")]
+probe_map <- probe_map[match(rownames(expression), probe_map$ID), ]
+probe_map$Entrez_Gene_ID[probe_map$Entrez_Gene_ID %in% c("", "NA")] <- NA
+mapped <- !is.na(probe_map$Entrez_Gene_ID)
+expression <- expression[mapped, , drop = FALSE]
+probe_map <- probe_map[mapped, , drop = FALSE]
+rownames(expression) <- probe_map$Entrez_Gene_ID
+
+#Making our x variable in a different way to match our data retrieval method
+x <- edgeR::DGEList(counts = expression)
+#Setting up the rest of our variables, looks different due to the demands of our data retrival and mapping method. 
+samplenames <- colnames(x)
+x$genes <- data.frame(
+  ENTREZID = probe_map$Entrez_Gene_ID,
+  SYMBOL = probe_map$Symbol,
+  stringsAsFactors = FALSE)
+#we should now have our functional DGElist and variables
+head(x, nrow=10)
+```
+```{r refining the data}
+#assigning the group labels to the samples in our dataset
+group <- as.factor(c("TwoHourFC", "TwoHourFC", "TwoHourFC", "TwoHourFC", "ThirtyMinFC", "ThirtyMinFC", "ThirtyMinFC", "ThirtyMinFC", "Homecage", "Homecage", "Homecage", "Homecage"))
+x$samples$group <- group
+#clearing out low/no expression genes
+cpm <- cpm(x)
+lcpm <- cpm(x, log=TRUE)
+keep.exprs <- filterByExpr(x, group=group)
+x2 <- x[keep.exprs,, keep.lib.sizes=FALSE]
+```
+
+```{r Clusterplot}
+#Setting up our unsupervised MDS plot. I'm choosing to use a different method to assign colors to the samples, as this one makes it easier for me to click on the box and tinker with the colors. 
+col.group <- group
+col.group <- as.character(group)
+col.group[col.group == "TwoHourFC"] <- "#b60f0f"
+col.group[col.group == "ThirtyMinFC"] <- "#1657e6"
+col.group[col.group == "Homecage"] <- "#00690e"
+plotMDS(lcpm, labels=group, col=col.group)
+title(main="Sample groups")
+#Our first dimesnion accounts for 32% of the gene expression differnces, while our 2nd dimesion accounts for 17%. 
+#it looks like there are some significantly expressed genes differing from the other in the 30-minutes after fear conditioning group. 
+```
+```{r mathStuff}
+# In this chunk, I run the math stuff on the data. As per instructions, I tried not to worry about this
+
+#a math model
+design <- model.matrix(~0+group)
+colnames(design) <- gsub("group", "", colnames(design))
+
+#comprisons between groups- This is why the variable names are so long, as it cannot run this function if the names contain a number!  
+contr.matrix <- makeContrasts(
+   HomecagevsTwoHourFC = Homecage - TwoHourFC,
+   HomecagevsThirtyMinFC = Homecage - ThirtyMinFC,
+   TwoHourFCvsThirtyMinFC = TwoHourFC - ThirtyMinFC,
+   levels = colnames(design))
+#contr.matrix
+
+#initial data characteristics 
+par(mfrow=c(1,2))
+v <- voom(x, design, plot=TRUE)
+
+#adjust the model (brings mean and variance into alignment with precision weighting) 
+vfit <- lmFit(v, design)
+vfit <- contrasts.fit(vfit, contrasts=contr.matrix)
+efit <- eBayes(vfit)
+tfit <- treat(vfit, lfc=1)
+
+#checking to see if my plot works
+plotSA(efit, main="Final model: Mean-variance trend")
+```
+
+```{r DEGs}
+#DE genes with a basic p-value cut-off 
+summary(decideTests(efit))
+
+#This dataset did not survive the stricter FDR cut-off, displaying all genes as nonsignificant. with only 12 samples, I suppose we will take what we can get.
+#Let's take a look at the first 20 DE genes using our basic p-value cut-off.  
+de.common <- which(decideTests(efit) != 0)
+head(tfit$genes$SYMBOL[de.common], n=20)
+
+#And check out our top DE genes for each comparison using the treat function, which uses a log-fold-change cut-off of 1.
+Homecage.vs.TwoHourFC <- topTreat(tfit, coef=1, n=Inf)
+Homecage.vs.ThirtyMinFC <- topTreat(tfit, coef=2, n=Inf)
+TwoHourFC.vs.ThirtyMinFC <- topTreat(tfit, coef=3, n=Inf)
+head(Homecage.vs.ThirtyMinFC, n=20)
+
+#Oh hey, look! It's the pathwayfunction that made us map our probe IDs to Entrez IDs or else it wouldn't have worked! This is why we did that earlier. 
+
+load(system.file("extdata", "mouse_c2_v5p1.rda", package = "RNAseq123"))
+idx <- ids2indices(Mm.c2, id = rownames(v))
+idx <- idx[lengths(idx) > 0]
+
+if (length(idx) > 0) {
+  cam.HomecagevsTwoHourFC <- camera(v, idx, design, contrast = contr.matrix[, 1])
+  head(cam.HomecagevsTwoHourFC, 5)
+} else {
+  message("No RNAseq123 gene sets matched the mapped Entrez IDs.")
+}
+#From these analyses, we can identify some of the top most DE genes as Sgk1, Fos, Arc, Egr4, and Fosb.
+#We can also identify some of the top most DE pathways as FU_INTERACT_WITH_ALKBH8, REACTOME_PACKAGING_OF_TELOMERE_ENDS, and  LUI_THYROID_CANCER_CLUSTER_3. 
+#These pathways are involved in DNA reapir, telomere maintenance, and tumor supression, respectively. 
+#from this, we can see that fear-conditioned mice may be more suspectable to DNA damage and cancers. 
 ```
