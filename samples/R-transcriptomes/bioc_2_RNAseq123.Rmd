@@ -222,7 +222,7 @@ head(tfit$genes$SYMBOL[de.common], n=20)
 basal.vs.lp <- topTreat(tfit, coef=1, n=Inf)
 basal.vs.ml <- topTreat(tfit, coef=2, n=Inf)
 lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
-head(basal.vs.lp)
+head(lp.vs.ml)
 
 #Great! Of course we want more, let's see a gene set that has some pathways we might recognize. Hopefully they have to do with mammary development (fingers crossed). 
 
@@ -239,19 +239,25 @@ head(cam.BasalvsLP,5)
 1. Take a closer look at the unsupervised clustering plot.
 <ol type="a">
   <li>   How much variability in the dataset is represented by dimension 1? 
-  <li> How much variability in the dataset is represented by dimension 2?   <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
+  #Most of the variability in the dataset is represented by dimension 1, as it "explains the most variation among samples"
+  <li> How much variability in the dataset is represented by dimension 2? 
+  #Probably still a good amount, but each dimension after dimension 1 has "snaller and smaller effects"  
+  <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
+  #Lower
   <li> If you repeated this experiment with old female mice vs. young female mice, and with pregnant vs virgin mice, what other factors might you want to investigate on the MDS plot (give the factors an appropriate name that you could use as a variable in your code)? 
+  #You would want to sort the samples by old vs young and pregnant vs virgin, and you could use variable like "age" and "pregnancy_status". You may also want to look for factors like how pregnancy effects the mammary cells, since differnent genes will probably be expressed, such as those expressed to produce milk. 
   <li> If old mouse samples appeared on the MDS plot at (0,-2) and young mouse samples appear at (0, 2), would you account for this experimental factor in your analysis? 
+  #Yes, as those would be significantly separated on the MDS plot, and would likely have a significant effect on gene expression.
 </ol>  
 
 
 2. What are the top 10 DE genes between luminal progenitors (LP) and mature luminal (ML) cells, organized by largest fold change? What proportion are upregulated vs downregulated? 
-
+#Slitrk4 (4.7 UP), Spp1 (4.6 UP), Cck (4.05 UP), Apod (3.96 UP),Pkib (3.96 UP), Ggt5 (3.54 UP), Nrxn2 (3.54 DOWN), Bmp3 (3.52 DOWN), Galnt9 (3.45 DOWN), Tph1 (3.44 DOWN). 6/10 are upregulated, 4/10 are downregulated.
 3. What are the top 5 DE pathways between luminal progenitors (LP) and mature luminal (ML) cells?  Explore these pathways (on the internet), and write a short analysis of whether these make sense, comparing and contrasting to the outcomes we saw in lecture for DE pathways between basal and LP cells 
-
+#LIM_MAMMARY_LUMINAL_MATURE_UP, LIM_MAMMARY_LUMINAL_MATURE_DN, REACTOME_RESPIRATORY_ELECTRON_TRANSPORT,LIM_MAMMARY_LUMINAL_PROGENITOR_UP, REACTOME_RESPIRATORY_ELECTRON_TRANSPORT_ATP_SYNTHESIS_BY_CHEMIOSMOTIC_COUPLING_AND_HEAT_PRODUCTION_BY_UNCOUPLING_PROTEINS. 
 ```{r LPvsML}
   lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
-head(lp.vs.ml)
+head(lp.vs.ml, n=20)
 
 load(system.file("extdata", "mouse_c2_v5p1.rda", package = "RNAseq123"))
 idx <- ids2indices(Mm.c2,id=rownames(v))
@@ -264,7 +270,15 @@ head(cam.LPvsMP,5)
 
 4. Go the vignette and find a piece of code in section 6 or 7 that does something that I didn't put in the current analysis. Try it out on your own and put it here. 
 
-```{r trysomethingnew}
-
+```{r trysomethingnew, fig.width=10, fig.height=8}
+library(gplots)
+lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
+lp.vs.ml.topgenes <- lp.vs.ml$ENTREZID[1:100]
+i <- which(v$genes$ENTREZID %in% lp.vs.ml.topgenes)
+mycol <- colorpanel(1000,"red","orange","yellow")
+heatmap.2(lcpm[i,], scale="row",
+   labRow=v$genes$SYMBOL[i], labCol=group, 
+   col=mycol, trace="none", density.info="none", 
+   margin=c(8,6), lhei=c(2,10), dendrogram="column")
 ```
  

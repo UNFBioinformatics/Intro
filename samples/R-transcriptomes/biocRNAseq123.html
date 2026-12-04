@@ -11,7 +11,7 @@
 
 <meta name="author" content="Dr. Mooney" />
 
-<meta name="date" content="2026-11-06" />
+<meta name="date" content="2026-11-25" />
 
 <title>Introduction to RNAseq123</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">Introduction to RNAseq123</h1>
 <h4 class="author">Dr. Mooney</h4>
-<h4 class="date">2026-11-06</h4>
+<h4 class="date">2026-11-25</h4>
 
 </div>
 
@@ -373,7 +373,8 @@ if (!requireNamespace(&quot;BiocManager&quot;, quietly = TRUE)) {
 if (!requireNamespace(&quot;Mus.musculus&quot;, quietly = TRUE)) {
   message(&quot;Mus.musculus is not available; the gene-name mapping section will be skipped.&quot;)
 }</code></pre>
-<pre><code>## Mus.musculus is not available; the gene-name mapping section will be skipped.</code></pre>
+<pre><code>## </code></pre>
+<pre><code>## </code></pre>
 </div>
 <div id="the-rnaseq123-vignette" class="section level2">
 <h2>The RNAseq123 Vignette</h2>
@@ -395,9 +396,9 @@ libraries to use them.</p>
   } else {
     message(&quot;Mus.musculus is unavailable; gene mapping examples will be skipped.&quot;)
   }
-})</code></pre>
-<pre><code>## Mus.musculus is unavailable; gene mapping examples will be skipped.</code></pre>
-<pre class="r"><code># Loading the libraries might force other library dependencies to be loaded
+})
+
+# Loading the libraries might force other library dependencies to be loaded
 # (just like for the install).</code></pre>
 <p>Now that we have all the code…</p>
 <p>Let’s get some data!</p>
@@ -419,7 +420,8 @@ uses, so we can just follow along for now.</p>
 
 #The untar() function below is used to extract the data files from the archive into the current directory. This only needs to be done once. This has been done for you, so the code is commented out. 
 
-#utils::untar(&quot;GSE63310_RAW.tar&quot;, exdir = &quot;.&quot;)
+#utils::untar(&quot;GSE57465_RAW.tar&quot;, exdir = &quot;.&quot;)
+
 
 #You will notice there are also a BUNCH of data files with names that start with GSM and end with &#39;.txt.gz&#39;
 
@@ -429,8 +431,11 @@ uses, so we can just follow along for now.</p>
 
 #To &#39;unzip&#39; the compressed files so we can work with them, we will be a little lazy and use the typing that the vignette authors provided. 
 
-files &lt;- c(&quot;GSM1545535_10_6_5_11.txt&quot;, &quot;GSM1545536_9_6_5_11.txt&quot;, &quot;GSM1545538_purep53.txt&quot;, &quot;GSM1545539_JMS8-2.txt&quot;, &quot;GSM1545540_JMS8-3.txt&quot;, &quot;GSM1545541_JMS8-4.txt&quot;,   &quot;GSM1545542_JMS8-5.txt&quot;, &quot;GSM1545544_JMS9-P7c.txt&quot;, &quot;GSM1545545_JMS9-P8c.txt&quot;)
-
+files &lt;- c(&quot;GSM1545535_10_6_5_11.txt&quot;, &quot;GSM1545536_9_6_5_11.txt&quot;,
+           &quot;GSM1545538_purep53.txt&quot;, &quot;GSM1545539_JMS8-2.txt&quot;,
+           &quot;GSM1545540_JMS8-3.txt&quot;, &quot;GSM1545541_JMS8-4.txt&quot;,
+           &quot;GSM1545542_JMS8-5.txt&quot;, &quot;GSM1545544_JMS9-P7c.txt&quot;,
+           &quot;GSM1545545_JMS9-P8c.txt&quot;)
 #Take a close look! Do you see a familiar function here? 
 
 #...
@@ -558,11 +563,13 @@ the output to the sample names in ‘x’.</li>
 <ol type="a">
 <li>
 What do you think the function colnames() does?<br />
-
+#It echoes the column names in the specified object/dataset
 <li>
-What do you think the function substring() does?
+What do you think the function substring() does? #It extracts a portion
+of a string using the specified start and end positions
 <li>
-Why do we give the substring function the number 12?
+Why do we give the substring function the number 12? #So that we can
+begin extracting the string at the 12th character in the file
 </ol>
 <pre class="r"><code>samplenames &lt;- substring(colnames(x), 12, nchar(colnames(x)))
 samplenames</code></pre>
@@ -575,12 +582,43 @@ piece of code:</li>
 </ol>
 <pre class="r"><code>colnames(x) &lt;- samplenames</code></pre>
 <p>How do we check ‘x’ to make sure our new names stuck?</p>
+<pre class="r"><code>head(x)</code></pre>
+<pre><code>## An object of class &quot;DGEList&quot;
+## $samples
+##                              files group lib.size norm.factors
+## 10_6_5_11 GSM1545535_10_6_5_11.txt     1 32863052            1
+## 9_6_5_11   GSM1545536_9_6_5_11.txt     1 35335491            1
+## purep53     GSM1545538_purep53.txt     1 57160817            1
+## JMS8-2       GSM1545539_JMS8-2.txt     1 51368625            1
+## JMS8-3       GSM1545540_JMS8-3.txt     1 75795034            1
+## JMS8-4       GSM1545541_JMS8-4.txt     1 60517657            1
+## JMS8-5       GSM1545542_JMS8-5.txt     1 55086324            1
+## JMS9-P7c   GSM1545544_JMS9-P7c.txt     1 21311068            1
+## JMS9-P8c   GSM1545545_JMS9-P8c.txt     1 19958838            1
+## 
+## $counts
+##            Samples
+## Tags        10_6_5_11 9_6_5_11 purep53 JMS8-2 JMS8-3 JMS8-4 JMS8-5 JMS9-P7c
+##   497097            1        2     342    526      3      3    535        2
+##   100503874         0        0       5      6      0      0      5        0
+##   100038431         0        0       0      0      0      0      1        0
+##   19888             0        1       0      0     17      2      0        1
+##   20671             1        1      76     40     33     14     98       18
+##   27395           431      771    1368   1268   1564    769    818      468
+##            Samples
+## Tags        JMS9-P8c
+##   497097           0
+##   100503874        0
+##   100038431        0
+##   19888            0
+##   20671            8
+##   27395          342</code></pre>
 <ol start="4" style="list-style-type: decimal">
 <li>Speaking of names, those Entrez geneID’s were not very nice, and it
 would be so great if we had gene names we might recognize.</li>
 </ol>
 <p>Where might a bioinformatician go to get a map between a GeneID and a
-gene name?</p>
+gene name? #Biomart, if it wasn’t dead</p>
 <ol start="5" style="list-style-type: decimal">
 <li>It turns out that this RNAseq123 package includes a Bioc package
 with a mapping tool particularly useful for this organism (it’s a mouse;
@@ -589,13 +627,20 @@ the package is called mus.musculus).</li>
 <p>Look at the output after running the following code chunk.</p>
 <ol type="a">
 <li>
-What information appears in our ‘x’ data now?<br />
-
+What information appears in our ‘x’ data now? #We have added a new
+column called “genes” and used it to list gene ID and other information
+about the genes
 <li>
-What line of code would you use to display just the new information?
+<p>What line of code would you use to display just the new
+information?</p>
+<pre class="r"><code>head(x$genes)</code></pre>
+<pre><code>## NULL</code></pre>
 <li>
 What do you notice about how many ‘keys’ there are in x and how many
-entries there are in the new data? Does it make sense?
+entries there are in the new data? Does it make sense? #The number of
+keys in x is the same as the number of entries in the new data, which
+makes sense because we are mapping each gene ID to its corresponding
+gene name and chromosome information.
 </ol>
 <pre class="r"><code>if (requireNamespace(&quot;Mus.musculus&quot;, quietly = TRUE)) {
   geneid &lt;- rownames(x)
@@ -608,8 +653,9 @@ entries there are in the new data? Does it make sense?
     SYMBOL = rownames(x),
     TXCHROM = NA_character_
   )
-}
-x</code></pre>
+}</code></pre>
+<pre><code>## &#39;select()&#39; returned 1:many mapping between keys and columns</code></pre>
+<pre class="r"><code>x</code></pre>
 <pre><code>## An object of class &quot;DGEList&quot;
 ## $samples
 ##                              files group lib.size norm.factors
@@ -641,12 +687,12 @@ x</code></pre>
 ## 27174 more rows ...
 ## 
 ## $genes
-##    ENTREZID    SYMBOL TXCHROM
-## 1    497097    497097    &lt;NA&gt;
-## 2 100503874 100503874    &lt;NA&gt;
-## 3 100038431 100038431    &lt;NA&gt;
-## 4     19888     19888    &lt;NA&gt;
-## 5     20671     20671    &lt;NA&gt;
+##    ENTREZID  SYMBOL TXCHROM
+## 1    497097    Xkr4    chr1
+## 2 100503874 Gm19938    &lt;NA&gt;
+## 3 100038431 Gm10568    &lt;NA&gt;
+## 4     19888     Rp1    chr1
+## 5     20671   Sox17    chr1
 ## 27174 more rows ...</code></pre>
 <div id="graduate-students" class="section level3">
 <h3>Graduate students:</h3>
