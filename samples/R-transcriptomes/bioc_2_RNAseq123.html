@@ -652,17 +652,47 @@ in your analysis?
 </ol></li>
 </ol>
 <ol style="list-style-type: lower-alpha">
-<li></li>
+<li>dimension 1 = 71.72% of the variation is represented by the
+MDS.</li>
+<li>Dimension 2 = 12.56%</li>
+<li>Dimension 3 -&gt; lower than dimension 2; = 4.98%</li>
+<li>I could investigate age group (young vs. old) as well as
+pregnancy_status (pregnany vs. virgin) as factors in the MDS plot to see
+if they cluster together by either factor.</li>
+<li>yes, i would accoutn for age in the analysis because the old and
+young mice have the same coordinate on dimension 1, however they
+separate along dimension 2 with the old mice at<br />
+-2 while the young mice are at +2. this implies that age could provide
+explanation to some of the differences in gene expression values among
+samples.</li>
 </ol>
 <ol start="2" style="list-style-type: decimal">
-<li><p>What are the top 10 DE genes between luminal progenitors (LP) and
+<li>What are the top 10 DE genes between luminal progenitors (LP) and
 mature luminal (ML) cells, organized by largest fold change? What
-proportion are upregulated vs downregulated?</p></li>
-<li><p>What are the top 5 DE pathways between luminal progenitors (LP)
-and mature luminal (ML) cells? Explore these pathways (on the internet),
-and write a short analysis of whether these make sense, comparing and
+proportion are upregulated vs downregulated?</li>
+</ol>
+<pre class="r"><code>lp.vs.ml &lt;- topTreat(tfit, coef = &quot;LPvsML&quot;, n = Inf)
+sig &lt;- subset(lp.vs.ml, adj.P.Val &lt; 0.05)
+sig &lt;- sig[order(abs(sig$logFC), decreasing = TRUE), ]
+
+head(sig[, c(&quot;SYMBOL&quot;, &quot;logFC&quot;, &quot;adj.P.Val&quot;)], 10)</code></pre>
+<pre><code>##               SYMBOL     logFC   adj.P.Val
+## 100470          Lao1  5.108596 0.019465279
+## 347708         Dppa1  5.007113 0.010994404
+## 12993        Csn1s2a  4.888899 0.032773540
+## 81906         Cyp4x1  4.796261 0.003621833
+## 245446       Slitrk4  4.721398 0.002248978
+## 20750           Spp1  4.623859 0.001754251
+## 67719  2310057J18Rik  4.438479 0.013669334
+## 237749      Timd7-ps  4.377649 0.042428508
+## 11936          Fxyd2 -4.349343 0.005937403
+## 214240         Disp2 -4.300321 0.020107598</code></pre>
+<ol start="3" style="list-style-type: decimal">
+<li>What are the top 5 DE pathways between luminal progenitors (LP) and
+mature luminal (ML) cells? Explore these pathways (on the internet), and
+write a short analysis of whether these make sense, comparing and
 contrasting to the outcomes we saw in lecture for DE pathways between
-basal and LP cells</p></li>
+basal and LP cells</li>
 </ol>
 <pre class="r"><code>  lp.vs.ml &lt;- topTreat(tfit, coef=3, n=Inf)
 head(lp.vs.ml)</code></pre>

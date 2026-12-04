@@ -244,12 +244,26 @@ head(cam.BasalvsLP,5)
   <li> If old mouse samples appeared on the MDS plot at (0,-2) and young mouse samples appear at (0, 2), would you account for this experimental factor in your analysis? 
 </ol>  
 
-a. 
+a. dimension 1 = 71.72% of the variation is represented by the MDS. 
+b. Dimension 2 = 12.56%
+c. Dimension 3 -> lower than dimension 2; = 4.98%
+d. I could investigate age group (young vs. old) as well as pregnancy_status (pregnany vs. virgin) as factors in the MDS plot to see if they cluster together by either factor.
+e. yes, i would accoutn for age in the analysis because the old and young mice have the same coordinate on dimension 1, however they separate along dimension 2 with the old mice at  
+-2 while the young mice are at +2. this implies that age could provide explanation to some of the differences in 
+gene expression values among samples. 
 
 2. What are the top 10 DE genes between luminal progenitors (LP) and mature luminal (ML) cells, organized by largest fold change? What proportion are upregulated vs downregulated? 
+```{r headLPvsML}
+lp.vs.ml <- topTreat(tfit, coef = "LPvsML", n = Inf)
+sig <- subset(lp.vs.ml, adj.P.Val < 0.05)
+sig <- sig[order(abs(sig$logFC), decreasing = TRUE), ]
+
+head(sig[, c("SYMBOL", "logFC", "adj.P.Val")], 10)
+```
+-> The top 10 DE genes with the largest absolute log_2 FC's included eight (80%) which had higher expression in LP than in ML. The other two (20%)
+specifically, Fxyd2 and Disp2, had lower expression in LP than in ML.
 
 3. What are the top 5 DE pathways between luminal progenitors (LP) and mature luminal (ML) cells?  Explore these pathways (on the internet), and write a short analysis of whether these make sense, comparing and contrasting to the outcomes we saw in lecture for DE pathways between basal and LP cells 
-
 ```{r LPvsML}
   lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
 head(lp.vs.ml)
@@ -260,12 +274,19 @@ cam.LPvsMP <- camera(v,idx,design,contrast=contr.matrix[,3])
 head(cam.LPvsMP,5)
 ```
 
+-> three of the five top gene sets represented cellular identities of those being compared. the mature luminal UP signature was higher in ML, while
+the mature luminal DN and luminal progenitor UP signatures were shown to be higher in LP. these directions agree with the expression patterns originally described by 
+Lim et al. (2010). The two remaining gene sets involved the respiratory electron transport chain, which included its role in ATP synthesis, and both were higher in 
+ML. in the basal-versus-LP comparison from lecture, the leading sets included a mammary stem-cell signature and genes involved in the proliferation and cell-cycle regulation. 
+in our comparison of two luminal populations, respiratory gene expression emerged as an additional difference. 
+
+
 
 ### Graduate students: 
 
 4. Go the vignette and find a piece of code in section 6 or 7 that does something that I didn't put in the current analysis. Try it out on your own and put it here. 
 
 ```{r trysomethingnew}
-
+limma::plotMD(tfit, column = 3, status = dt[, 3], main = "LP vs ML")
 ```
  
