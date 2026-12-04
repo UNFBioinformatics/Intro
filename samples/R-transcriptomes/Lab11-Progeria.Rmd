@@ -1,0 +1,298 @@
+---
+title: "Differentially Expressed Genes in Progeria"
+author: "Alexandra Ramirez"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+## Starting up 
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+```
+
+
+```{r Bioc123}
+
+#Bioconductor check, skip in cocal
+
+if (!require("BiocManager", quietly = TRUE)) 
+ install.packages("BiocManager")   
+```
+
+```{r 123Vignette}
+browseVignettes("RNAseq123")
+```
+
+After you install the packages, you'll still need to load the libraries to use them. 
+
+```{r ExploreLibs}
+
+library(RNAseq123)
+library(limma)
+library(edgeR)
+library(Homo.sapiens)
+library(AnnotationDbi)
+library(RColorBrewer)
+
+```
+
+## Introduction
+
+Hutchinson-Gilford Progeria Syndrome (HGPS) is a rare genetic disorder characterized by accelerated aging. It is associated with a mutation in the LMNA gene, which leads to the production of an abnormal protein called progerin.
+
+This project investigates differences in gene expression between human dermal fibroblasts from individuals with HGPS and healthy controls. RNA-sequencing count data from the GEO dataset GSE150137 will be used to identify differentially expressed genes associated with the disease.
+
+The dataset contains nine samples, including three healthy controls and six HGPS samples. Studying gene expression in these cells can help identify genes and biological processes that may be affected by Progeria. The goal of this analysis is to identify differentially expressed genes and investigate how their expression differs between the two groups.
+
+## Working with the Progeria data 
+ This analysis uses the GSE150137 RNA-seq dataset to compare gene expression between healthy human fibroblasts from individuals with Hutchinson-Gilford Progeria Syndrome (HGPS). The dataset contains nine samples: three healthy controls and six HPGS samples.
+
+```{r viewProgeria}
+# Import the Progeria gene count data
+counts_table <- read.delim( "GSE150137_RNA-seq.count.txt", header = TRUE, check.names = FALSE, stringsAsFactors = FALSE)
+
+# Extract gene symbols from the first column
+gene_symbols <- counts_table[[1]]
+
+# Create a count matrix containing all samples
+count_matrix <- as.matrix(counts_table[, -1])
+
+# Convert count values to integers
+storage.mode(count_matrix) <- "integer"
+
+# Assign unique gene symbols as row names
+rownames(count_matrix) <- make.unique(as.character(gene_symbols))
+
+# Create the DGEList object
+x <- DGEList(counts = count_matrix)
+
+# Add gene symbols to the gene information
+x$genes <- data.frame( SYMBOL = as.character(gene_symbols), row.names = rownames(x))
+
+# Examine the imported data
+dim(x)
+head(x$counts)
+x$samples
+colnames(x)
+```
+
+## Experimental Groups 
+This analysis compares two experimental groups: healthy controls and individuals with Hitchinson-Gilford Progeria Syndrome (HGPS). The control group contains three samples, while the HPGS group contains six samples. These group labels will be used to investigate differences in gene expression between health and progeria fibroblasts.
+
+```{r groupLabels}
+# Assign experimental groups based on sample metadata
+group <- factor(c( "Control", "Control", "Control","HGPS", "HGPS", "HGPS", "HGPS", "HGPS", "HGPS"))
+
+# Add group labels to the samples in the DGEList object
+x$samples$group <- group
+
+# Check the number of samples in each group
+table(x$samples$group)
+
+# Display sample names and their assigned groups
+data.frame( Sample = colnames(x), Group = x$samples$group)
+```
+
+## Human Gene Annotation 
+Human gene annotation was performed using the Homo.sapiens database to identify gene information associated with the human Progeria dataset. Gene symbols were used to retrieve their corresponding Entrez IDs and transcript names.
+
+```{r HumanGeneAnnotation}
+# Extract unique gene symbols from the dataset
+gene_symbols_unique <- unique(as.character(x$genes$SYMBOL))
+
+# Retrieve human gene and transcript annotations
+human_annotation <- AnnotationDbi::select( Homo.sapiens, keys = gene_symbols_unique,columns = c("ENTREZID", "TXNAME"), keytype = "SYMBOL")
+
+# View annotation results
+head(human_annotation)
+
+# Check the number of annotated entries
+dim(human_annotation)
+```
+The Homo.sapiens database successfully mapped gene symbols to their corresponding Entrez IDs and transcript names. Multiple transcript entries were identified for some genes, reflecting the fact that a single gene can produce multiple transcripts
+
+## Data Transformation
+
+RNA-sequencing data is initially represented as raw gene counts. However, raw counts can vary between samples because of differences in sequencing depth. To make gene expression levels more comparable, counts per million (CPM) and log-CPM values are calculated using the edgeR package.
+
+```{r dataTrans}
+
+# Convert raw counts into CPM and log-CPM values
+cpm_values <- cpm(x)
+lcpm <- cpm(x, log = TRUE)
+
+# Examine the transformed data
+head(cpm_values)
+head(lcpm)
+```
+
+### Remove genes with no counts, or very low expression
+RNA-seq datasets may contain genes that are not expressed in any of the samples. These genes provide little useful information for differential expression analysis. We will identify genes with zero counts across all nine samples and calculate their proportion in the dataset. 
+
+```{r noCount}
+#Identify genes with zero counts across all nine samples 
+zero_genes <- rowSums(x$counts == 0) == ncol(x$counts)
+
+#Calculate the number of genes with zero counts 
+sum(zero_genes)
+
+#Calculate the percentage of genes with no expression 
+mean(zero_genes) * 100
+
+```
+A total of 3,122 genes (13.17%) had zero read counts across all nine samples, indicating that these genes were not detected in the dataset. These genes provide limited information for differential expression analysis and will be excluded during the subsequent filtering process
+Genes with very low expression levels can introduce noise into differential expression analysis. The filterByExpr function from the edgeR package removes genes that do not have sufficient expression across the experimental groups. This helps retain genes that are more likely to provide meaningful biological information. 
+
+```{r progeriaFilter}
+
+#Keep genes with sufficient expression 
+keep.exprs <- filterByExpr(x, group=group)
+
+#Create a filteres DGEList object 
+x2 <- x[keep.exprs, , keep.lib.sizes=FALSE]
+
+#Examine the number of genes remaining 
+dim(x2)
+```
+After applying the filterByExpr() function, 16,147 genes remained across the nine samples. Genes with insufficient expression were removed to reduce noise and improve the reliability of the differential expression analysis. All nine samples were retained for further analysis.
+
+## Principal Component Analysis (PCA)  
+
+Principal Component Analysis (PCA) is a stastistical method used to visualize similarities and differences between samples based on their gene expression profiles. 
+In this analysis, PCA is used to investigate whether healthy control samples cluster separately from samples obtained from individuals with Hutchinson-Gilford Progeria Syndrome (HGPS). Samples with similar gene expression patterns are expected to appear closer together, while samples with different expression profiles may appear farther apart. 
+The first principal component (PC1) explains the greatest proportion of variation in the datset, followed by the second principal component (PC2). Examining these components can help determine whether disease status contributes to differences in gene expression. 
+
+
+
+```{r PCAPlot}
+
+# Calculate log-CPM values using filtered counts
+lcpm_filtered <- cpm(x2, log = TRUE, prior.count = 2)
+
+# Perform PCA on the samples
+pca <- prcomp(t(lcpm_filtered), center = TRUE, scale. = FALSE)
+
+# Calculate percentage of variation explained
+variance <- (pca$sdev^2 / sum(pca$sdev^2)) * 100
+
+# Assign colors to experimental groups
+group_colors <- ifelse(x2$samples$group == "Control", "blue", "red")
+
+# Plot the first two principal components
+plot( pca$x[, 1], pca$x[, 2], col = group_colors, pch = 19, cex = 1.5, xlab = paste0("PC1 (", round(variance[1], 2), "%)"), ylab = paste0("PC2 (", round(variance[2], 2), "%)"), main = "PCA of Progeria and Control Samples")
+
+# Add sample labels
+text( pca$x[, 1], pca$x[, 2], labels = rownames(pca$x), pos = 3, cex = 0.7)
+
+# Add legend
+legend( "topright", legend = c("Control", "HGPS"), col = c("blue", "red"), pch = 19)
+
+```
+The PCA plot shows variationin gene expression among the nine fibroblasts samples. PC1 explains 23.73% of the variation, while PC2 explains 20.84%, accounting for 44.57% combined 
+The two control samples HGMDFN090 and HGFDFN168 cluster relatively close together, while GM00969 appears separated from them. 
+The HGPS samples are also distributed across the plot rather than forming a distinct cluster. This suggests that gene expression differences exist among the sample, but the two experimental groups do not show complete separation based on the first two principal components. 
+
+
+## Differrential Expression Statistical Model
+To identify genes with differences in expression between healthy controls and individuals with HGPS, a statistical model is created using the limma and edgeR packages.
+The model compared the two experimental groups, Control and HGPS. The voom functions is used to transform the RNA-seq count data and estimate the mean-variance relationship. The limma package then fits a linear model and applies empirical Bayes moderation to identify differences in gene expression.
+
+```{r mathStuff}
+# Create a statistical design matrix
+design <- model.matrix(~0 + group)
+
+# Rename the columns
+colnames(design) <- levels(group)
+
+# Compare HGPS samples against healthy controls
+contr.matrix <- makeContrasts( HGPSvsControl = HGPS - Control, levels = design)
+
+# Transform filtered count data using voom
+v <- voom(x2, design, plot = TRUE)
+
+# Fit the linear model
+vfit <- lmFit(v, design)
+
+# Apply the comparison between groups
+vfit <- contrasts.fit(vfit, contrasts = contr.matrix)
+
+# Apply empirical Bayes moderation to the model
+efit <- eBayes(vfit)
+```
+The voom plot illustrates the relationship between average gene expression and variability across genes. The red trend line represents the estimated mean-variance relationship, which voom uses to calculate precision weights. These weights help account for differences in variability when identifying differentially expressed genes
+
+## Differentially Expressed Genes 
+Differential expression analysis is used to identify genes that show significant differences in expression between individuals with Hutchinson-Gilford Progeria Syndrome (HGPS) and healthy controls. 
+Genes are considered significantly differentially expressed based on an adjusted p-value cutoff of 0.05. An adjusted p-value accounts for multiple comparisons and helps reduce false-positive results. 
+In addition to indeitfying genes wit significant adjusted p-values, a stricter anaylisis will be performed using a minimum log2 fold-change of 1. This identifies genes with larger differences in expressionbetween the two experimental groups. 
+Positive log2 fold-change values indicate genes that are upregulated in HGPS samples, while negative values indicate genes that are downregulated compared with healthy controls.
+Standard analysis identified 12 genes (12 downregulated, 2 upregulated). 
+Stricter analysis identified 3 genes (DMRT2, SPHKAP, KCNS3), all downregulated. 
+
+```{r DEGs}
+# Summarize differential expression results from the linear model
+summary(decideTests(efit))
+
+# Apply a minimum log2 fold-change threshold of 1
+tfit <- treat(vfit, lfc = 1)
+
+# Identify significantly differentially expressed genes
+dt <- decideTests(tfit)
+
+# Summarize upregulated, downregulated, and unchanged genes
+summary(dt)
+
+# Extract the differentially expressed genes
+de.genes <- which(dt[, "HGPSvsControl"] != 0)
+
+# Generate a table of differentially expressed genes
+deg.results <- topTreat(tfit, coef = "HGPSvsControl", number = Inf, sort.by = "P")
+
+# Display the first 20 genes
+head(deg.results, 20)
+```
+The standard limma analysis identified 14 significantly differentially expressed genes, including 12 downregulated and 2 upregulated genes in HGPS samples compared with healthy controls. When a stricter log2fold-change treshold of 1 was applied using the treat method, three significantly downregulated genes remained: DMRT2, SPHKAP, and KCNS3.
+No significantly upregulated genes were identified under this stricter criterion. These results suggest that some genes show substantial decreases in expression in HGPS compared with healthy controls.
+
+```{r topGenes}
+# Add gene symbols to the results table 
+deg.results$Gene <- rownames(deg.results)
+
+#Organize the results by adjusted p-value 
+deg.results <- deg.results[order(deg.results$adj.P.Val), ]
+
+#Display the 20 most significant genes 
+head(deg.results, 20)
+
+```
+
+```{r significantGenes}
+
+# Extract significantly differentially expressed genes
+significant_genes <- deg.results[
+  deg.results$adj.P.Val < 0.05,
+]
+
+# Display the significant genes
+significant_genes
+
+# Count the number of significant genes
+nrow(significant_genes)
+```
+After applying an adjusted p-value cutoff of 0.05 and a minimum log2 fold-change threshold of 1, three significantly differentially expressed genes were identified: DMRT2, SPHKAP, and KCNS3. All three genes showed lower expression in HGPS samples compared with healthy controls. These findings suggest that Progeria may be associated with changes in the expression of genes involved in different cellular functions.
+ 
+## Biological Interpretation of Significant Genes 
+The three signicantlly differentially expressed genes identified in this analysis were DMRT2, SPHKAP, and KCNS3. 
+DMRT2 encodes a transcription factor involved in regulating gene expression, while SPHKAP is associated with protein kinase A signaling pathways. 
+KCNS3 encodes a potassium channel subunit involved in cellular electrical signaling. 
+All three genes showed lower expression in HGPS samples compared with healthy controls. 
+These findings identify potential changes in cellular regulatory and signaling processes associated with Progeria. 
+
+## Conclusion 
+This analysis investigated differences in gene expressin between healthy control and Hutchinson-Gilford Progeri Syndrome (HGPS) fibroblast samples using RNA-seq data from GSE150137. 
+The PCA showed some variation between the two groups, although the samples did not completely separate. 
+The first two principal components explained approximately 44.57% of the variation in gene expression, suggesting that other factors may also contribute to differences among the samples. 
+The differential expression analysis identified three significantly differentially expressed genes using an adjusted p-value cutoff of 0.05 and a minimum log2 fold-change treshold of 1: DMRT2, SPHKAP, and KCNS3. All three genes showed lower expression in HGPS samples compared with healthy controls. Their known functions are associated with gene regulation, cellular signaling, and potassium channel activity, suggesting possible differences in these biological processes in HGPS fibroblasts. 
+Overall, these findings provide insight into gene expression changes associated with Progeria. However, the relatively small sample size and variation among samples limit the conclusions that can be drawn. Further investigation using a larger number of samples could help confirm these findins and determine whether these genes are consistently associated with HGPS.

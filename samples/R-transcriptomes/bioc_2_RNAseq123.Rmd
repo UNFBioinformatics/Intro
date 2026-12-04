@@ -238,19 +238,36 @@ head(cam.BasalvsLP,5)
 
 1. Take a closer look at the unsupervised clustering plot.
 <ol type="a">
-  <li>   How much variability in the dataset is represented by dimension 1? 
-  <li> How much variability in the dataset is represented by dimension 2?   <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
+  <li> How much variability in the dataset is represented by dimension 1? 
+
+  Dimension 1 represents 72% of the variability in the dataset
+
+  <li> How much variability in the dataset is represented by dimension 2?  
+
+  Dimension 2 represents 13% of the variability in the dataset 
+
+  <li> Will the variability represented by dimension 3 be higher or lower than dimension 2?
+
+  The variability represented by dimension 3 will be lower than dimension 2, as each subsequent dimension captures less variability in the dataset
+
   <li> If you repeated this experiment with old female mice vs. young female mice, and with pregnant vs virgin mice, what other factors might you want to investigate on the MDS plot (give the factors an appropriate name that you could use as a variable in your code)? 
+
+  I would investigate the age of the mice (old vs young) and the reproductive status of the mice (pregnant vs vigin) as additional factors on the MDS plot. These factors could be represented as variables in the code, such as "age" and "reproductive_status". 
+
   <li> If old mouse samples appeared on the MDS plot at (0,-2) and young mouse samples appear at (0, 2), would you account for this experimental factor in your analysis? 
+
+  Yes. I would account for age because the separation between old and young mouse samples on the MDS plot suggests that age may influence gene expression. Including age as a variable in the statistical model would help account for these differences and prevent age-related expression changes from being mistaken for differences caused by other experimental factors.
 </ol>  
 
 
 2. What are the top 10 DE genes between luminal progenitors (LP) and mature luminal (ML) cells, organized by largest fold change? What proportion are upregulated vs downregulated? 
 
+The top 10 differentially expressed genes show that most genes have higher expression in luminal progenitor cells compared to mature luminal cells. Eight genes (80%) were upregulated in LP cells, while two genes (20%) were upregulated in ML cells. This suggests that these genes are more highly expressed in luminal progenitor cells.
+
 3. What are the top 5 DE pathways between luminal progenitors (LP) and mature luminal (ML) cells?  Explore these pathways (on the internet), and write a short analysis of whether these make sense, comparing and contrasting to the outcomes we saw in lecture for DE pathways between basal and LP cells 
 
-```{r LPvsML}
-  lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
+```{r DEPpathways}
+lp.vs.ml <- topTreat(tfit, coef=3, n=Inf)
 head(lp.vs.ml)
 
 load(system.file("extdata", "mouse_c2_v5p1.rda", package = "RNAseq123"))

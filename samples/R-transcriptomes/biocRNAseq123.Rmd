@@ -157,8 +157,11 @@ head(x)
 
 <ol type="a">
   <li>What do you think the function colnames() does?   
+  The colnames() function returns the column names of a data frame or matrix in a dataset. In this case, it displays the sample names in the DGEList object x.
   <li>What do you think the function substring() does? 
+  The substring() function extracts a portion of a string based on specified starting and ending positions. In this case it removes the beginning of each sample name to create shorter , cleaner names.
   <li>Why do we give the substring function the number 12? 
+  We use 12 because we want R to start extracting the substring the text at the 12th character. The first 11 characters contain the GSM identifier, which we want to remove so that only the sample remains.
 </ol>
 
 ```{r whatsinaname}
@@ -180,6 +183,7 @@ How do we check 'x' to make sure our new names stuck?
 4. Speaking of names, those Entrez geneID's were not very nice, and it would be so great if we had gene names we might recognize. 
 
 Where might a bioinformatician go to get a map between a GeneID and a gene name? 
+A bioinformatician might go to databases such as NCBI Gene, Ensembl, or Bioconductor annotation packages to get a mapping between Entrez GeneID and recognizable gene names. These databases provide gene annotation information that helps researchers identify genes and better interpret RNA-seq results.
 
 5. It turns out that this RNAseq123 package includes a Bioc package with a mapping tool particularly useful for this organism (it's a mouse; the package is called mus.musculus). 
 
@@ -187,8 +191,13 @@ Look at the output after running the following code chunk.
 
 <ol type="a">
   <li>What information appears in our 'x' data now?    
+  The data now includes gene annotations, specfically the gene symbols (SYMBOL) and the chromosome locations (TXCHROM) for each gene. 
+
   <li>What line of code would you use to display just the new information?
+  x$genes 
+
   <li>What do you notice about how many 'keys' there are in x and how many entries there are in the new data? Does it make sense? 
+  There may be fewer entries in the new data than the GeneIDs in x because some IDs may not have matching annotations. Also, duplicate GeneIDs are removed using !duplicated(). This makes sense because not every gene ID necessrily has a unique annotation.
 </ol>
 
 ```{r adding2mammary}
