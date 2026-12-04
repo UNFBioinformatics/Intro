@@ -58,8 +58,7 @@ counting summaries and were removed before this calculation.
 library(Homo.sapiens)
 human_ids <- AnnotationDbi::keys(Homo.sapiens, keytype = "ENTREZID")
 lookup <- AnnotationDbi::select(Homo.sapiens, keys = human_ids,
-                                columns = "SYMBOL", keytype = "ENTREZID")
-lookup <- unique(lookup[, c("SYMBOL", "ENTREZID")])
+                                columns = c("TXNAME", "SYMBOL"), keytype = "ENTREZID")
 
 # Keep the original symbol when its Entrez mapping is missing or ambiguous.
 ambiguous <- duplicated(lookup$SYMBOL) | duplicated(lookup$SYMBOL, fromLast = TRUE)
