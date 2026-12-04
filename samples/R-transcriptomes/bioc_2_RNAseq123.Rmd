@@ -3,6 +3,7 @@ title: "Differentially Expressed Gene Pathways"
 author: "Dr. Mooney"
 date: "`r Sys.Date()`"
 output: html_document
+
 ---
 
 ## Starting up 
@@ -30,6 +31,7 @@ After you install the packages, you'll still need to load the libraries to use t
 ```{r ExploreLibs}
 
 #Let's try it quietly now. 
+
 suppressPackageStartupMessages(library(RNAseq123))
 suppressPackageStartupMessages(library(limma))
 suppressPackageStartupMessages(library(Glimma))
