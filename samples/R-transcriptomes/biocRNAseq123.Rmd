@@ -151,6 +151,7 @@ head(x)
 ## Tasks 
 
 1. Run the appropriate command to show the first 10 rows of the second file in the files list. 
+read.delim(files[2], nrows = 10)
 
 
 2. Take a look at the output from the following piece of code. Compare the output to the sample names in 'x'.  
