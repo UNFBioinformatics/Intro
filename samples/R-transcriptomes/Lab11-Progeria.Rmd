@@ -1,0 +1,140 @@
+---
+title: "Which genes differ by donor sex in Progeria skin fibroblasts?"
+author: "Brooke McNeil"
+---
+## Question and dataset
+Classic Hutchinson–Gilford progeria syndrome (HGPS) is a rare condition in which altered splicing of 
+*LMNA* produces progerin, an abnormal form of lamin A. My question for this project is:
+      Does skin fibroblasts from donors with Progeria show age-dependent 
+      gene expression differences associated with sex? 
+I expected some sex-chromosome genes to differ, even if the overall expression profiles overlapped.
+G
+EO series GSE206684 contains 11 RNA-seq libraries from human skin fibroblasts labeled HGPS. 
+Each file contains a human gene symbol and its read count. The available sample information
+includes accession, cell line, donor age, and recorded sex.
+
+```{r progeria, message=FALSE}
+library(edgeR)
+library(limma)
+
+# These rows are in GEO accession order.
+samples <- data.frame(
+  gsm = paste0("GSM", 6260767:6260777),
+  line = c("NA01178","NA01972","NG01178","NG03198","NG06917","NG07493",
+           "NG08466","NG10578","NG10677","NG11513","NG11572"),
+  age = c(20,14,20,10,3,2,8,17,4,8,2),
+  sex = c("Male","Female","Male","Female","Male","Female",
+          "Female","Male","Male","Female","Female")
+)
+prefix <- paste(samples$gsm, samples$line, sep = "_")
+files <- paste0(prefix, ".tsv")
+
+# Use the class files if present. Otherwise fetch the original GEO count files.
+if (!all(file.exists(files))) {
+  dir.create("progeria_counts", showWarnings = FALSE)
+  files <- file.path("progeria_counts",
+                     paste0(prefix, "_trimmed_adapter_qc_trim_genecounts.tsv.gz"))
+  if (!all(file.exists(files))) {
+    archive <- tempfile(fileext = ".tar")
+    download.file(paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE206nnn/",
+                         "GSE206684/suppl/GSE206684_RAW.tar"), archive, mode = "wb")
+    untar(archive, exdir = "progeria_counts")
+  }
+}
+
+stopifnot(all(file.exists(files)))
+x <- readDGE(files, columns = c(1, 2), header = FALSE, labels = samples$line)
+x <- x[!startsWith(rownames(x), "__"), , keep.lib.sizes = FALSE]
+dim(x)
+sum(rowSums(x$counts) == 0)
+```
+
+Across all 11 libraries, `r sum(rowSums(x$counts) == 0)` of `r nrow(x)` 
+genes had zero counts in every sample. Rows starting with two underscores are HTSeq 
+counting summaries and were removed before this calculation.
+
+## Human annotation and sample labels
+```{r editExperiment, message=FALSE}
+library(Homo.sapiens)
+human_ids <- AnnotationDbi::keys(Homo.sapiens, keytype = "ENTREZID")
+lookup <- AnnotationDbi::select(Homo.sapiens, keys = human_ids,
+                                columns = "SYMBOL", keytype = "ENTREZID")
+lookup <- unique(lookup[, c("SYMBOL", "ENTREZID")])
+
+# Keep the original symbol when its Entrez mapping is missing or ambiguous.
+ambiguous <- duplicated(lookup$SYMBOL) | duplicated(lookup$SYMBOL, fromLast = TRUE)
+lookup <- lookup[!ambiguous & !is.na(lookup$SYMBOL), ]
+x$genes <- data.frame(SYMBOL = rownames(x),
+                      ENTREZID = lookup$ENTREZID[match(rownames(x), lookup$SYMBOL)])
+```
+
+NA01178 and NG01178 refer to the same cell line. NG07493 and NG11572 derive from biopsies collected one 
+month apart from the same donor. I retained the lower GEO accession in each pair so each donor contributed 
+one library to the PCA and statistical model.
+
+```{r groupLabels}
+samples$used <- !samples$line %in% c("NG01178", "NG11572")
+knitr::kable(samples)
+meta <- samples[samples$used, ]
+meta$sex <- factor(meta$sex, levels = c("Female", "Male"))
+x <- x[, meta$line, keep.lib.sizes = FALSE]
+stopifnot(identical(colnames(x), meta$line))
+```
+
+## Do the nine donors cluster by sex?
+I filtered low-expression genes, applied TMM normalization for library composition, and calculated log_2 
+counts per million. I used the 500 most variable genes for PCA and colored each point by donor sex after 
+calculating the coordinates.
+
+```{r clusterPlot, message=FALSE}
+design <- model.matrix(~ age + sex, data = meta)
+keep <- filterByExpr(x, design = design)
+y <- x[keep, , keep.lib.sizes = FALSE]
+y <- calcNormFactors(y)
+log_cpm <- cpm(y, log = TRUE, prior.count = 2)
+
+top500 <- head(order(apply(log_cpm, 1, var), decreasing = TRUE), 500)
+pca <- prcomp(t(log_cpm[top500, ]), scale. = FALSE)
+pct <- 100 * pca$sdev^2 / sum(pca$sdev^2)
+
+colors <- c(Female = "#8A3E72", Male = "#236788")
+plot(pca$x[, 1], pca$x[, 2], pch = 19, cex = 1.5,
+     col = colors[as.character(meta$sex)],
+     xlab = sprintf("PC1 (%.1f%%)", pct[1]), ylab = sprintf("PC2 (%.1f%%)", pct[2]))
+legend("topright", names(colors), col = colors, pch = 19, bty = "n")
+```
+
+PC1 accounts for `r round(pct[1], 1)`% and PC2 for `r round(pct[2], 1)`% of variation among the selected 
+genes. The two groups overlap. Sex does not cleanly separate the donors on these axes, although individual 
+genes may still differ.
+
+
+## Differential expression
+The model compares male with female donors while accounting for age in years. A positive log2 fold change 
+indicates higher expression in male donors. I tested all genes that passed filtering and used a 
+Benjamini–Hochberg adjusted P value below 0.05.
+
+```{r DEGs, message=FALSE}
+v <- voom(y, design, plot = FALSE)
+fit <- eBayes(lmFit(v, design))
+results <- topTable(fit, coef = "sexMale", number = Inf, sort.by = "P")
+de <- subset(results, adj.P.Val < 0.05)
+
+head(de[, c("SYMBOL", "ENTREZID", "logFC", "adj.P.Val")], 10)
+write.csv(de, "Lab11-Progeria-DE-genes.csv", row.names = FALSE)
+```
+
+## Conclusion and future directions
+Of the `r nrow(y)` genes tested, `r nrow(de)` passed the 5% cutoff. Of these, `r sum(de$logFC > 0)` 
+had higher expression in male donors. Examples include *RPS4Y1*, which encodes a Y-linked ribosomal protein, 
+and *DDX3Y*, which encodes a Y-linked RNA helicase. These results show how specific genes can differ even when 
+the first two principal components show overlapping groups.
+All donors in this analysis had Progeria. To determine whether the observed differences depend on disease 
+status, I would include age- and sex-matched unaffected donors and test whether the male–female difference 
+changes between cases and controls.
+
+## Sources
+- [GEO dataset and sample records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE206684)
+- [Original fibroblast study](https://doi.org/10.7554/eLife.81290) and [GeneReviews background](https://www.ncbi.nlm.nih.gov/books/NBK1121/)
+- [01178 cell-line aliases](https://www.cellosaurus.org/CVCL_CV40) and [Coriell record for the repeat biopsy](https://catalog.coriell.org/0/Sections/Search/Sample_Detail.aspx?Ref=AG11572&product=CC)
+- [NCBI Gene: RPS4Y1](https://www.ncbi.nlm.nih.gov/gene/6192) and [DDX3Y](https://www.ncbi.nlm.nih.gov/gene/8653)
