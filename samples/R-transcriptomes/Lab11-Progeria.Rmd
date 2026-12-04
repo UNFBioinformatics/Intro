@@ -3,15 +3,18 @@ title: "Which genes differ by donor sex in Progeria skin fibroblasts?"
 author: "Brooke McNeil"
 ---
 ## Question and dataset
-Classic Hutchinson–Gilford progeria syndrome (HGPS) is a rare condition in which altered splicing of 
-*LMNA* produces progerin, an abnormal form of lamin A. My question for this project is:
-      Does skin fibroblasts from donors with Progeria show age-dependent 
-      gene expression differences associated with sex? 
-I expected some sex-chromosome genes to differ, even if the overall expression profiles overlapped.
-G
-EO series GSE206684 contains 11 RNA-seq libraries from human skin fibroblasts labeled HGPS. 
-Each file contains a human gene symbol and its read count. The available sample information
-includes accession, cell line, donor age, and recorded sex.
+Classic Hutchinson–Gilford progeria syndrome (HGPS) is a rare 
+condition in which altered splicing of *LMNA* produces progerin, an abnormal 
+form of lamin A. My question was whether gene expression in skin fibroblasts 
+differed between male and female donors with Progeria after accounting for 
+donor age. Because all donors had Progeria, these samples let me examine how 
+gene expression varied among people with the same diagnosis. 
+I expected some sex-chromosome genes to differ even if the overall expression
+profiles overlapped.
+GEO series GSE206684 contains 11 RNA-seq libraries from human skin fibroblasts 
+labeled HGPS. Each file contains a human gene symbol and its read count. 
+The available sample information includes accession, cell line, donor age, 
+and recorded sex.
 
 ```{r progeria, message=FALSE}
 library(edgeR)
@@ -109,9 +112,9 @@ genes may still differ.
 
 
 ## Differential expression
-The model compares male with female donors while accounting for age in years. A positive log2 fold change 
-indicates higher expression in male donors. I tested all genes that passed filtering and used a 
-Benjamini–Hochberg adjusted P value below 0.05.
+Of the 14,725 genes tested, 12 had a Benjamini–Hochberg adjusted P value below 0.05. 
+All 12 showed higher estimated expression in fibroblasts from male donors after 
+accounting for age. The table displays the first 10 genes, and the CSV contains all 12.
 
 ```{r DEGs, message=FALSE}
 v <- voom(y, design, plot = FALSE)
